@@ -17,6 +17,7 @@ import {
   setModuleSetting,
 } from "./shell/backend.ts";
 import { ModuleScreen } from "./shell/ModuleScreen.tsx";
+import { isMac, shortcutTarget } from "./shell/shortcuts.ts";
 import { TopBar } from "./shell/TopBar.tsx";
 import { useRoute } from "./shell/useRoute.ts";
 import { getTemplate, saveTemplate } from "./templates/backend.ts";
@@ -30,6 +31,20 @@ export function App() {
   const [modules, setModules] = useState<readonly ModuleInfo[]>([]);
   const [template, setTemplate] = useState<EditableTemplate | null>(null);
   const [launchAtLogin, setLaunchAtLogin] = useState(false);
+  const [summoned, setSummoned] = useState(0);
+  useEffect(() => {
+    const mac = isMac(navigator.userAgent);
+    const onKey = (event: KeyboardEvent) => {
+      const id = shortcutTarget(event, modules, mac);
+      if (id !== null) {
+        event.preventDefault();
+        navigate({ kind: "module", id });
+        setSummoned((count) => count + 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modules, navigate]);
   const locale: Locale = resolveLocale(settings?.language ?? "system", navigator.languages);
   const refreshModules = useCallback(() => {
     void listModules().then(setModules);
@@ -83,6 +98,7 @@ export function App() {
           <ModuleScreen
             id={route.id}
             locale={locale}
+            summoned={summoned}
             enabled={modules.some((module) => module.id === route.id && module.enabled)}
           />
         ) : route.kind === "settings" ? (

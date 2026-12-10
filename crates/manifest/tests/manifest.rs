@@ -279,3 +279,26 @@ fn settings_values_serialize_plainly() {
     assert!(!manifest.settings[2].accepts(&SettingValue::Number(6)));
     assert!(!manifest.settings[3].accepts(&SettingValue::Text("loud".to_owned())));
 }
+
+#[test]
+fn a_shortcut_is_mod_plus_one_letter_or_digit() {
+    assert_eq!(parsed(EXAMPLE).unwrap().shortcut, None);
+    let manifest = parsed(&with(
+        "route = \"/example\"",
+        "route = \"/example\"\nshortcut = \"mod+n\"",
+    ))
+    .unwrap();
+    assert_eq!(manifest.shortcut.as_deref(), Some("mod+n"));
+    for bad in ["n", "mod+", "mod+N", "ctrl+n", "mod+nn", "mod+shift+n"] {
+        assert!(
+            matches!(
+                parsed(&with(
+                    "route = \"/example\"",
+                    &format!("route = \"/example\"\nshortcut = \"{bad}\"")
+                )),
+                Err(ManifestError::Invalid { .. })
+            ),
+            "{bad}"
+        );
+    }
+}

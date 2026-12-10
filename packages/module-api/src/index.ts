@@ -9,6 +9,7 @@ export type Locale = "en" | "es";
 export interface ModuleViewProps {
   readonly invoke: ModuleInvoke;
   readonly locale: Locale;
+  readonly summoned: number;
 }
 
 const COMMAND = /^[a-z][a-z0-9_]*$/;

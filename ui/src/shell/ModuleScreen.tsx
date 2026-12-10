@@ -14,9 +14,10 @@ export interface ModuleScreenProps {
   readonly id: string;
   readonly enabled: boolean;
   readonly locale: Locale;
+  readonly summoned: number;
 }
 
-export function ModuleScreen({ id, enabled, locale }: ModuleScreenProps) {
+export function ModuleScreen({ id, enabled, locale, summoned }: ModuleScreenProps) {
   const invoke = useMemo(() => scopedInvoke(id, rawInvoke), [id]);
   const View = views.get(id);
   if (View === undefined || !enabled) {
@@ -28,7 +29,7 @@ export function ModuleScreen({ id, enabled, locale }: ModuleScreenProps) {
   }
   return (
     <Suspense fallback={<Label>{translate(locale, "loading")}</Label>}>
-      <View invoke={invoke} locale={locale} />
+      <View invoke={invoke} locale={locale} summoned={summoned} />
     </Suspense>
   );
 }

@@ -72,6 +72,7 @@ export function scenario(base: Pick<Scenario, "day">, scheme: "dark" | "light"):
         author: "Tidelog Cadence contributors",
         license: "MPL-2.0",
         route: "/example",
+        shortcut: null,
         enabled: false,
         network: [],
         permissions: [],

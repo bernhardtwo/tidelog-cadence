@@ -129,6 +129,8 @@ struct RawManifest {
     #[serde(rename = "crate")]
     crate_name: String,
     route: String,
+    #[serde(default)]
+    shortcut: Option<String>,
     platforms: Vec<Platform>,
     #[serde(default)]
     commands: Vec<String>,
@@ -150,6 +152,7 @@ pub struct ModuleManifest {
     #[serde(rename = "crate")]
     pub crate_name: String,
     pub route: String,
+    pub shortcut: Option<String>,
     pub platforms: Vec<Platform>,
     pub commands: Vec<String>,
     pub network: Vec<String>,
@@ -245,6 +248,15 @@ fn has_duplicates<T: Ord>(items: impl IntoIterator<Item = T>) -> bool {
     items.into_iter().any(|item| !seen.insert(item))
 }
 
+fn is_shortcut(shortcut: &str) -> bool {
+    shortcut.strip_prefix("mod+").is_some_and(|key| {
+        key.len() == 1
+            && key
+                .bytes()
+                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
+    })
+}
+
 fn validate(raw: RawManifest) -> Result<ModuleManifest, ManifestError> {
     validate_id(&raw.id)?;
     let id = raw.id.clone();
@@ -263,6 +275,13 @@ fn validate(raw: RawManifest) -> Result<ModuleManifest, ManifestError> {
     let expected_route = format!("/{}", raw.id);
     if raw.route != expected_route {
         return Err(invalid(format!("route must be {expected_route}")));
+    }
+    if let Some(shortcut) = &raw.shortcut
+        && !is_shortcut(shortcut)
+    {
+        return Err(invalid(format!(
+            "shortcut {shortcut} must be mod+ and one lowercase letter or digit"
+        )));
     }
     let expected_crate = format!("cadence-module-{}", raw.id.replace('_', "-"));
     if raw.crate_name != expected_crate {
@@ -313,6 +332,7 @@ fn validate(raw: RawManifest) -> Result<ModuleManifest, ManifestError> {
         license: raw.license,
         crate_name: raw.crate_name,
         route: raw.route,
+        shortcut: raw.shortcut,
         platforms: raw.platforms,
         commands: raw.commands,
         network: raw.network,

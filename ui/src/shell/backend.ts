@@ -39,6 +39,7 @@ export interface ModuleInfo {
   readonly author: string;
   readonly license: string;
   readonly route: string;
+  readonly shortcut: string | null;
   readonly enabled: boolean;
   readonly network: readonly string[];
   readonly permissions: readonly string[];
