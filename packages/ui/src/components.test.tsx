@@ -105,4 +105,9 @@ describe("Block", () => {
     render(<Block {...block} state="doesNotFit" note="Does not fit" />);
     expect(screen.getByText("Does not fit").className).toContain("text-alert");
   });
+
+  it("grows to the height it is given", () => {
+    render(<Block {...block} state="upcoming" height={180} />);
+    expect(screen.getByRole("listitem").style.minHeight).toBe("180px");
+  });
 });

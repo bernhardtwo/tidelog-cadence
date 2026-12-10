@@ -13,6 +13,7 @@ export interface BlockProps {
   readonly note?: string;
   readonly children?: ReactNode;
   readonly className?: string;
+  readonly height?: number;
 }
 
 export function Block({
@@ -24,6 +25,7 @@ export function Block({
   note,
   children,
   className,
+  height,
 }: BlockProps) {
   const big = current && (state === "active" || state === "upcoming");
   const accented = big && state === "active";
@@ -31,6 +33,7 @@ export function Block({
     <li
       data-state={state}
       data-current={current ? "true" : undefined}
+      style={height === undefined ? undefined : { minHeight: height }}
       className={cx(
         "flex rounded-base transition-colors",
         big ? "min-h-60 flex-col justify-between gap-4 p-6" : "min-h-14 items-center gap-4 px-5",
