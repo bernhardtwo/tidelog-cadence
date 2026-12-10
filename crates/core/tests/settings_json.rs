@@ -8,7 +8,9 @@
 use cadence_core::accent::{Accent, Rgb, default_accent};
 use cadence_core::document::DocumentError;
 use cadence_core::language::{Language, LanguageSetting};
-use cadence_core::settings_json::{AppSettings, SoundMode, parse_settings, serialize_settings};
+use cadence_core::settings_json::{
+    AppSettings, Scheme, SoundMode, parse_settings, serialize_settings,
+};
 
 fn error_path(json: &str) -> String {
     match parse_settings(json) {
@@ -191,5 +193,16 @@ fn a_bad_accent_is_refused_by_location() {
     assert_eq!(
         invalid_path(r#"{"version": 1, "appearance": {"accent": {"preset": ""}}}"#),
         "appearance.accent.preset"
+    );
+}
+
+#[test]
+fn the_scheme_defaults_to_dark_and_reads_light() {
+    assert_eq!(AppSettings::default().appearance.scheme, Scheme::Dark);
+    let settings = parse_settings(r#"{"version":1,"appearance":{"scheme":"light"}}"#).unwrap();
+    assert_eq!(settings.appearance.scheme, Scheme::Light);
+    assert_eq!(
+        error_path(r#"{"version":1,"appearance":{"scheme":"sepia"}}"#),
+        "appearance.scheme"
     );
 }
