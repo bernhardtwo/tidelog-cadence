@@ -354,14 +354,16 @@ export function TerminalPanel({ store, invoke, channel, locale, summoned }: Term
                 aria-controls={panelId}
                 onClick={() => store.set({ ...store.get(), active: session.key })}
                 className={cx(
-                  "flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-base border-2 px-4 font-body font-semibold text-label uppercase tracking-label",
+                  "flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-pill border-2 px-4 font-display font-semibold text-body uppercase",
                   selected
-                    ? "border-accent bg-surface text-text"
-                    : "border-line bg-transparent text-text-muted",
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-line bg-transparent text-text hover:border-text",
                 )}
               >
                 <span>{text.session(session.key)}</span>
-                {note === null ? null : <Label tone={selected ? "accent" : "muted"}>{note}</Label>}
+                {note === null ? null : (
+                  <Label tone={selected ? "onAccent" : "muted"}>{note}</Label>
+                )}
               </button>
             );
           })}

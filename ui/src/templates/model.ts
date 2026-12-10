@@ -30,6 +30,7 @@ export interface TemplateActivity {
   readonly id: string;
   readonly name: string;
   readonly color: string;
+  readonly work?: boolean;
 }
 
 export interface EditableTemplate {

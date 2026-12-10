@@ -100,7 +100,7 @@ function Result({
             ({ key, item: error }) => (
               <li
                 key={key}
-                className="flex flex-wrap items-baseline gap-3 rounded-base bg-surface-muted p-3"
+                className="flex flex-wrap items-baseline gap-3 rounded-base bg-surface px-4 py-3"
               >
                 <Label tone={error.kind === "hearing" ? "alert" : "soft"}>
                   {error.kind === "hearing" ? text.hearing : text.spelling}

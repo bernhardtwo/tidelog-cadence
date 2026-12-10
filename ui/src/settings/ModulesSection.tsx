@@ -71,7 +71,10 @@ export function ModulesSection({ locale, modules, onToggle, onSetting }: Modules
       <p className="m-0 text-text-soft">{translate(locale, "modulesHint")}</p>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {modules.map((module) => (
-          <li key={module.id} className="flex flex-col gap-3 rounded-base bg-surface-muted p-4">
+          <li
+            key={module.id}
+            className="flex flex-col gap-3 rounded-base border-2 border-transparent bg-surface px-4 py-3"
+          >
             <div className="flex items-center gap-4">
               <span className="font-display font-bold text-heading uppercase tracking-display">
                 {module.title}

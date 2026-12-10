@@ -76,6 +76,7 @@ pub struct BlockView {
     pub skipped_at: Option<u32>,
     pub worked_minutes: u32,
     pub pushups: bool,
+    pub work: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

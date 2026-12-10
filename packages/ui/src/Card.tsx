@@ -13,7 +13,10 @@ export function Card({ title, className, children }: CardProps) {
   return (
     <section
       aria-labelledby={title === undefined ? undefined : titleId}
-      className={cx("flex flex-col gap-3 rounded-base bg-surface p-5 text-text", className)}
+      className={cx(
+        "flex flex-col gap-3 rounded-base border-2 border-line p-5 text-text",
+        className,
+      )}
     >
       {title === undefined ? null : <Label id={titleId}>{title}</Label>}
       {children}

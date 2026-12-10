@@ -1,5 +1,5 @@
 import type { Locale } from "@tidelog-cadence/module-api";
-import { Block, Button, formatClock, formatDuration, Label } from "@tidelog-cadence/ui-kit";
+import { Block, Button, Card, formatClock, formatDuration, Label } from "@tidelog-cadence/ui-kit";
 import { useLayoutEffect, useRef, useState } from "react";
 import { translate } from "../i18n.ts";
 import type { DayAction } from "./backend.ts";
@@ -40,20 +40,25 @@ function SkippedRow({
   readonly onRestore: () => void;
 }) {
   return (
-    <li className="flex h-14 shrink-0 items-center gap-4 rounded-base border border-alert pr-2 pl-5">
-      <span className="font-display font-bold text-body uppercase tracking-display text-text-muted line-through">
-        {block.name}
+    <li className="grid shrink-0 grid-cols-[80px_minmax(0,1fr)_auto] items-center gap-3 rounded-base border-2 border-alert px-4 py-3">
+      <span className="font-mono font-medium tabular-nums tracking-mono text-text-muted">
+        {formatClock(block.start)}
       </span>
-      {block.skippedAt === null ? null : (
-        <Label tone="alert">
-          {translate(locale, "skippedAt", { time: formatClock(block.skippedAt) })}
-        </Label>
-      )}
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="truncate font-display font-bold text-heading uppercase leading-tight tracking-display text-text-muted line-through">
+          {block.name}
+        </span>
+        {block.skippedAt === null ? null : (
+          <Label tone="alert">
+            {translate(locale, "skippedAt", { time: formatClock(block.skippedAt) })}
+          </Label>
+        )}
+      </span>
       {block.canRestore ? (
-        <Button className="ml-auto" kind="outline" onClick={onRestore}>
-          {translate(locale, "restore")}
-        </Button>
-      ) : null}
+        <Button onClick={onRestore}>{translate(locale, "restore")}</Button>
+      ) : (
+        <span />
+      )}
     </li>
   );
 }
@@ -80,18 +85,18 @@ function PomodoroGrid({ day }: { readonly day: DayView }) {
   }
   const done = day.current?.pomodoro?.done ?? 0;
   const running = day.current?.pomodoro?.onBreak === false ? done : -1;
-  const dots = Array.from({ length: total }, (_, at) => ({ id: `pomodoro-${at + 1}`, at }));
+  const cycles = Array.from({ length: total }, (_, at) => ({ id: `pomodoro-${at + 1}`, at }));
   return (
-    <ol className="m-0 grid list-none grid-cols-6 gap-2 p-0" aria-hidden="true">
-      {dots.map(({ id, at }) => (
+    <ol className="m-0 grid list-none grid-cols-12 gap-1 p-0" aria-hidden="true">
+      {cycles.map(({ id, at }) => (
         <li
           key={id}
           className={
             at < done
-              ? "h-3 rounded-pill bg-accent-text"
+              ? "h-3 rounded-base border-2 border-accent-text bg-accent-text"
               : at === running
-                ? "h-3 rounded-pill border-2 border-accent-text"
-                : "h-3 rounded-pill bg-surface-muted"
+                ? "h-3 rounded-base border-2 border-text bg-surface"
+                : "h-3 rounded-base border-2 border-field bg-surface"
           }
         />
       ))}
@@ -104,12 +109,14 @@ export function TodayScreen({ day, locale, onAction, onFocus }: TodayScreenProps
   const heights = barHeights(day.blocks, height);
   const primary = primaryAction(day);
   const current = day.current;
+  const t = (key: Parameters<typeof translate>[1], values?: Record<string, string | number>) =>
+    translate(locale, key, values);
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[1fr_360px] gap-6">
+    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_360px] gap-6">
       <ol ref={barsRef} className="m-0 flex min-h-0 list-none flex-col gap-2 overflow-y-auto p-0">
         {day.freeDay ? (
           <li className="font-display font-bold text-timer uppercase leading-display tracking-display text-text-muted">
-            {translate(locale, "freeDay")}
+            {t("freeDay")}
           </li>
         ) : null}
         {day.templateError === null && day.storageError === null ? null : (
@@ -133,77 +140,96 @@ export function TodayScreen({ day, locale, onAction, onFocus }: TodayScreenProps
               end={block.end}
               state={block.state}
               current={block.current}
+              work={block.work}
+              nowLabel={t("now")}
               {...(heights[at] == null ? {} : { height: heights[at] })}
-              {...(block.overrunsCutoff ? { note: translate(locale, "dayDoesNotFit") } : {})}
+              {...(block.overrunsCutoff ? { note: t("dayDoesNotFit") } : {})}
             />
           ),
         )}
       </ol>
-      <aside className="flex flex-col gap-3">
-        <Label>{current?.name ?? ""}</Label>
-        <PomodoroGrid day={day} />
-        <p className="m-0 font-body font-medium text-body text-text">{pomodoroLine(day, locale)}</p>
-        <p className="m-0 font-mono text-label tabular-nums text-text-muted">
-          {translate(locale, "doneOfTarget", {
-            done: formatDuration(day.summary.doneMinutes),
-            target: formatDuration(day.summary.targetMinutes),
-          })}
-          {" · "}
-          {translate(locale, "pushupsToday", { count: day.summary.pushupsToday })}
-        </p>
-        <div className="h-2" />
-        {primary === null ? null : (
-          <Button
-            size="large"
-            kind={primary === "start" ? "primary" : "light"}
-            onClick={() =>
-              primary === "start"
-                ? onAction({ kind: "start" })
-                : primary === "resume"
-                  ? onAction({ kind: "resume" })
-                  : onFocus()
-            }
-          >
-            {translate(
-              locale,
-              primary === "start" ? "startBlock" : primary === "resume" ? "resume" : "focusMode",
+      <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto">
+        <Card title={t("now")}>
+          {current === null ? null : (
+            <div className="flex flex-col gap-1">
+              <h2 className="m-0 font-display font-bold text-title uppercase leading-tight tracking-display text-text">
+                {current.name}
+              </h2>
+              <p className="m-0 font-mono text-label tabular-nums tracking-mono text-text-soft">
+                {`${formatClock(current.start)} - ${formatClock(current.end)}`}
+              </p>
+            </div>
+          )}
+          <PomodoroGrid day={day} />
+          <p className="m-0 font-body font-medium text-body text-text">
+            {pomodoroLine(day, locale)}
+          </p>
+          <p className="m-0 font-mono text-label tabular-nums tracking-mono text-text-muted">
+            {t("doneOfTarget", {
+              done: formatDuration(day.summary.doneMinutes),
+              target: formatDuration(day.summary.targetMinutes),
+            })}
+            {" · "}
+            {t("pushupsToday", { count: day.summary.pushupsToday })}
+          </p>
+          <div className="mt-2 flex flex-col gap-2">
+            {primary === null ? null : (
+              <Button
+                size="large"
+                kind="primary"
+                onClick={() =>
+                  primary === "start"
+                    ? onAction({ kind: "start" })
+                    : primary === "resume"
+                      ? onAction({ kind: "resume" })
+                      : onFocus()
+                }
+              >
+                {t(
+                  primary === "start"
+                    ? "startBlock"
+                    : primary === "resume"
+                      ? "resume"
+                      : "focusMode",
+                )}
+              </Button>
             )}
-          </Button>
-        )}
-        <div className="grid grid-cols-2 gap-3">
-          <Button
-            disabled={!day.actions.canPause && !day.actions.canResume}
-            onClick={() => onAction({ kind: current?.paused === true ? "resume" : "pause" })}
-          >
-            {translate(locale, current?.paused === true ? "resume" : "pause")}
-          </Button>
-          <Button disabled={!day.actions.canSkip} onClick={() => onAction({ kind: "skip" })}>
-            {translate(locale, "skipBlock")}
-          </Button>
-          <Button
-            disabled={!day.actions.canPostpone}
-            onClick={() => onAction({ kind: "postpone" })}
-          >
-            {translate(locale, "postpone")}
-          </Button>
-          <Button
-            disabled={!day.actions.canExtend}
-            onClick={() => onAction({ kind: "extend", minutes: 10 })}
-          >
-            {translate(locale, "extend")}
-          </Button>
-        </div>
-        {day.actions.canFinish ? (
-          <Button kind="outline" onClick={() => onAction({ kind: "finish" })}>
-            {translate(locale, "finishBlock")}
-          </Button>
-        ) : null}
-        {current?.running !== true && !day.freeDay ? (
-          <Button kind="outline" onClick={onFocus}>
-            {translate(locale, "focusMode")}
-          </Button>
-        ) : null}
-        {day.doesNotFit ? <Label tone="alert">{translate(locale, "dayDoesNotFit")}</Label> : null}
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                disabled={!day.actions.canPause && !day.actions.canResume}
+                onClick={() => onAction({ kind: current?.paused === true ? "resume" : "pause" })}
+              >
+                {t(current?.paused === true ? "resume" : "pause")}
+              </Button>
+              <Button disabled={!day.actions.canSkip} onClick={() => onAction({ kind: "skip" })}>
+                {t("skipBlock")}
+              </Button>
+              <Button
+                disabled={!day.actions.canPostpone}
+                onClick={() => onAction({ kind: "postpone" })}
+              >
+                {t("postpone")}
+              </Button>
+              <Button
+                disabled={!day.actions.canExtend}
+                onClick={() => onAction({ kind: "extend", minutes: 10 })}
+              >
+                {t("extend")}
+              </Button>
+            </div>
+            {day.actions.canFinish ? (
+              <Button kind="outline" onClick={() => onAction({ kind: "finish" })}>
+                {t("finishBlock")}
+              </Button>
+            ) : null}
+            {current?.running !== true && !day.freeDay ? (
+              <Button kind="outline" onClick={onFocus}>
+                {t("focusMode")}
+              </Button>
+            ) : null}
+          </div>
+          {day.doesNotFit ? <Label tone="alert">{t("dayDoesNotFit")}</Label> : null}
+        </Card>
       </aside>
     </div>
   );

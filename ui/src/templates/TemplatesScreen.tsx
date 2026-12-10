@@ -21,6 +21,7 @@ import {
   WEEKDAYS,
   type Weekday,
 } from "./model.ts";
+import { countsAsWork } from "./work.ts";
 
 export interface TemplatesScreenProps {
   readonly locale: Locale;
@@ -155,7 +156,8 @@ export function TemplatesScreen({ locale, saved, onSave }: TemplatesScreenProps)
   const [issues, setIssues] = useState<readonly TemplateIssue[] | null>(null);
   const day = draft.days[weekday];
   const block = selected === null ? undefined : day?.blocks[selected];
-  const name = (id: string) => draft.activities.find((activity) => activity.id === id)?.name ?? id;
+  const activityOf = (id: string) => draft.activities.find((activity) => activity.id === id);
+  const name = (id: string) => activityOf(id)?.name ?? id;
   const dirty = draft !== saved;
   const edit = (next: EditableTemplate) => {
     setDraft(next);
@@ -174,10 +176,12 @@ export function TemplatesScreen({ locale, saved, onSave }: TemplatesScreenProps)
               setSelected(0);
             }}
             className={cx(
-              "h-11 w-16 cursor-pointer rounded-base font-display font-bold text-body uppercase tracking-display transition-colors",
+              "h-9 min-w-14 cursor-pointer rounded-base border-2 px-3 font-display font-semibold text-body uppercase transition-colors",
               FOCUS_RING,
-              key === weekday ? "bg-text text-bg" : "bg-surface text-text-soft",
-              draft.days[key] === null && key !== weekday && "text-text-muted",
+              key === weekday
+                ? "border-accent bg-accent text-on-accent"
+                : "border-field bg-transparent text-text hover:border-text",
+              draft.days[key] === null && key !== weekday && "border-dotted text-text-muted",
             )}
           >
             {t(key)}
@@ -246,15 +250,22 @@ export function TemplatesScreen({ locale, saved, onSave }: TemplatesScreenProps)
                       aria-pressed={index === selected}
                       onClick={() => setSelected(index)}
                       className={cx(
-                        "flex h-14 w-full cursor-pointer items-center gap-4 rounded-base px-5 text-left transition-colors",
+                        "flex w-full cursor-pointer items-center gap-4 rounded-base border-2 px-4 py-3 text-left text-text transition-colors",
                         FOCUS_RING,
-                        index === selected ? "bg-accent text-on-accent" : "bg-surface text-text",
+                        countsAsWork(activityOf(item.activity))
+                          ? "bg-surface"
+                          : "border-dotted bg-transparent",
+                        index === selected
+                          ? "border-text"
+                          : countsAsWork(activityOf(item.activity))
+                            ? "border-transparent hover:border-line"
+                            : "border-field",
                       )}
                     >
                       <span className="font-display font-bold text-heading uppercase tracking-display">
                         {name(item.activity)}
                       </span>
-                      <span className="ml-auto font-mono tabular-nums">
+                      <span className="ml-auto font-mono text-label tabular-nums tracking-mono text-text-soft">
                         {[
                           item.start,
                           item.duration === undefined ? null : `${item.duration} min`,

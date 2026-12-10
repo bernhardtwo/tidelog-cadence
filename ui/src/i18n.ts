@@ -2,6 +2,7 @@ import type { Locale } from "@tidelog-cadence/module-api";
 
 const en = {
   today: "Today",
+  now: "Now",
   focus: "Focus",
   templates: "Templates",
   settings: "Settings",
@@ -126,6 +127,7 @@ export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
   today: "Hoy",
+  now: "Ahora",
   focus: "Foco",
   templates: "Plantillas",
   settings: "Ajustes",

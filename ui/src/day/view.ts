@@ -25,6 +25,7 @@ export interface BlockView {
   readonly skippedAt: number | null;
   readonly workedMinutes: number;
   readonly pushups: boolean;
+  readonly work: boolean;
 }
 
 export interface PomodoroView {

@@ -10,6 +10,7 @@ import { sampleDay } from "../src/day/fixtures.ts";
 import type { ModuleInfo } from "../src/shell/backend.ts";
 import { mockBackend } from "./backend.ts";
 import { scenario } from "./scenario.ts";
+import { shotPath } from "./shots.ts";
 
 interface ModuleShot {
   readonly name: string;
@@ -248,7 +249,7 @@ for (const scheme of ["dark", "light"] as const) {
         await expect(page.getByText(step.expect).first()).toBeVisible();
       }
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `../qa/${shot.info.id}/${shot.name}-${scheme}.png` });
+      await page.screenshot({ path: shotPath(shot.info.id, shot.name, scheme) });
     });
   }
 }

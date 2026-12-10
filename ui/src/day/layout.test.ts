@@ -5,10 +5,12 @@ const block = (
   durationMinutes: number,
   state: "done" | "upcoming" | "skipped",
   current = false,
+  work = true,
 ) => ({
   durationMinutes,
   state,
   current,
+  work,
 });
 
 describe("barHeights", () => {
@@ -37,5 +39,13 @@ describe("barHeights", () => {
 
   it("handles an empty day", () => {
     expect(barHeights([], 500)).toEqual([]);
+  });
+
+  it("leaves time that is not work at its row height and out of the total", () => {
+    const heights = barHeights(
+      [block(60, "upcoming"), block(600, "upcoming", false, false), block(180, "upcoming")],
+      800 + LAYOUT.gap * 2 + LAYOUT.restRow,
+    );
+    expect(heights).toEqual([200, null, 600]);
   });
 });

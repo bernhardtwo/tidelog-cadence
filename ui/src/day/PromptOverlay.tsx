@@ -52,7 +52,7 @@ export function PromptOverlay({ prompt, locale, onAction }: PromptOverlayProps) 
         {`${formatClock(prompt.start)} - ${formatClock(prompt.end)}`}
       </p>
       {prompt.pushups ? (
-        <div className="flex flex-col items-center gap-4 rounded-base bg-surface p-6">
+        <div className="flex flex-col items-center gap-4 rounded-base border-2 border-line p-6">
           <span className="font-display font-bold text-display uppercase tracking-display text-accent-text">
             {translate(locale, "dropAndGive", { reps })}
           </span>

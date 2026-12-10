@@ -1,6 +1,6 @@
 import type { Locale } from "@tidelog-cadence/module-api";
 import { PRESETS, type Preset, SCHEMES, type Scheme } from "@tidelog-cadence/tokens";
-import { Card, cx, FOCUS_RING, Label } from "@tidelog-cadence/ui-kit";
+import { Block, Card, cx, FOCUS_RING, Label } from "@tidelog-cadence/ui-kit";
 import { ChoiceField, NumberField, ToggleField } from "../forms/fields.tsx";
 import { type LanguageSetting, type MessageKey, translate } from "../i18n.ts";
 import type { ModuleInfo, SettingValue } from "../shell/backend.ts";
@@ -78,10 +78,10 @@ export function SettingsScreen({
           })}
         </div>
         <p className="m-0 text-text-soft">{t("accentHint")}</p>
-        <div className="flex h-16 items-center justify-between rounded-base bg-accent px-6 text-on-accent">
-          <span className="font-display font-bold text-title uppercase tracking-display">Work</span>
-          <span className="font-mono tabular-nums text-on-accent-muted">09:00 - 12:30</span>
-        </div>
+        <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-hidden="true">
+          <Block name="Work" start={540} end={750} state="upcoming" />
+          <Block name="Work" start={540} end={750} state="active" current nowLabel={t("now")} />
+        </ul>
         <ChoiceField
           label={t("scheme")}
           value={appearance.scheme}

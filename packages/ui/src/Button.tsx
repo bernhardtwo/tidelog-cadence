@@ -10,16 +10,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const KIND: Record<ButtonKind, string> = {
-  surface: "bg-surface-muted text-text border border-line",
-  primary: "bg-accent text-on-accent",
-  light: "bg-text text-bg",
-  outline: "bg-transparent text-text border-2 border-field",
+  surface: "border-line bg-transparent text-text enabled:hover:border-text",
+  primary:
+    "border-text bg-text text-bg enabled:hover:border-accent enabled:hover:bg-accent enabled:hover:text-on-accent",
+  light:
+    "border-text bg-text text-bg enabled:hover:border-accent enabled:hover:bg-accent enabled:hover:text-on-accent",
+  outline: "border-text bg-transparent text-text enabled:hover:border-accent",
 };
 
 const SIZE: Record<ButtonSize, string> = {
-  touch: "h-11 px-5 text-body",
-  medium: "h-13 px-6 text-heading",
-  large: "h-16 px-8 text-title",
+  touch: "h-11 px-3 text-body",
+  medium: "h-13 px-5 text-heading",
+  large: "h-16 w-full px-6 text-title",
 };
 
 export function Button({
@@ -33,7 +35,7 @@ export function Button({
     <button
       type={type}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-base font-display font-bold uppercase tracking-display",
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-base border-2 font-display font-bold uppercase",
         "transition-colors active:opacity-70 disabled:opacity-40 disabled:cursor-default cursor-pointer",
         FOCUS_RING,
         KIND[kind],

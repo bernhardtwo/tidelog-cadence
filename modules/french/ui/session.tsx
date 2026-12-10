@@ -247,7 +247,7 @@ export function Session({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6">
       {header}
-      <section className="flex flex-1 flex-col gap-6 overflow-y-auto rounded-base bg-surface p-8 text-text">
+      <section className="flex flex-1 flex-col gap-6 overflow-y-auto rounded-base border-2 border-line p-8 text-text">
         {card.kind === "listen" ? (
           <Dictation
             key={`${card.id}-${card.practice}`}

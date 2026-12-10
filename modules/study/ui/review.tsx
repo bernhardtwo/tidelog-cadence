@@ -180,7 +180,7 @@ export function Review({ invoke, text, locale, deck, onBack }: ReviewProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6">
       {header}
-      <section className="flex flex-1 flex-col gap-6 rounded-base bg-surface p-8 text-text">
+      <section className="flex flex-1 flex-col gap-6 rounded-base border-2 border-line p-8 text-text">
         <Label>{text.kinds[card.kind]}</Label>
         <p className="m-0 whitespace-pre-wrap font-display text-display font-bold leading-tight text-text">
           {card.kind === "cloze" && revealed === null ? (

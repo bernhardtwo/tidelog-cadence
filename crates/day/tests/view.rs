@@ -87,8 +87,11 @@ fn a_block_row_has_the_agreed_keys() {
             "skippedAt",
             "workedMinutes",
             "pushups",
+            "work",
         ])
     );
+    assert_eq!(block["work"], true);
+    assert_eq!(json["blocks"][1]["work"], false);
     assert_eq!(block["kind"], "flexible");
     assert_eq!(block["mode"], "plain");
     assert_eq!(block["state"], "active");

@@ -102,7 +102,7 @@ export function Decks({ invoke, text, onStudy }: DecksProps) {
               <li
                 key={deck.name}
                 aria-label={deck.name}
-                className="flex items-center gap-4 rounded-base bg-surface-muted p-4"
+                className="flex items-center gap-4 rounded-base border-2 border-transparent bg-surface px-4 py-3"
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="truncate font-display text-heading font-bold uppercase tracking-display text-text">

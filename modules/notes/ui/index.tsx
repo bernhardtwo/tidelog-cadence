@@ -131,7 +131,10 @@ export default function Notes({ invoke, locale, summoned }: ModuleViewProps) {
           <Label>{text.empty}</Label>
         ) : (
           notes.map((note) => (
-            <li key={note.id} className="flex flex-col gap-2 rounded-base bg-surface p-4">
+            <li
+              key={note.id}
+              className="flex flex-col gap-2 rounded-base border-2 border-transparent bg-surface px-4 py-3"
+            >
               <p className="m-0 whitespace-pre-wrap font-body text-body text-text">{note.text}</p>
               <div className="flex items-center gap-3">
                 <time className="font-mono text-caption tabular-nums text-text-muted">

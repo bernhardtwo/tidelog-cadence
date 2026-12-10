@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { currentView, NO_ACTIONS, pomodoroView, sampleDay } from "../src/day/fixtures.ts";
 import { mockBackend } from "./backend.ts";
 import { scenario } from "./scenario.ts";
+import { shotPath } from "./shots.ts";
 
 const SCREENS = [
   { name: "today", hash: "#/today", day: sampleDay(), heading: "Work" },
@@ -57,7 +58,7 @@ for (const scheme of ["dark", "light"] as const) {
       await expect(page.getByText(screen.heading, { exact: false }).first()).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-scheme", scheme);
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `../qa/foundations/${screen.name}-${scheme}.png` });
+      await page.screenshot({ path: shotPath("foundations", screen.name, scheme) });
     });
   }
 }

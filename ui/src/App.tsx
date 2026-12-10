@@ -83,7 +83,7 @@ export function App() {
           target: formatDuration(day.summary.targetMinutes),
         });
   return (
-    <div className="flex h-full flex-col gap-4 px-10 pb-10">
+    <div className="flex h-full flex-col">
       {route.kind === "focus" ? null : (
         <TopBar
           route={route}
@@ -93,7 +93,13 @@ export function App() {
           {...(summary === undefined ? {} : { summary })}
         />
       )}
-      <main className="flex min-h-0 flex-1 flex-col gap-4">
+      <main
+        className={
+          route.kind === "focus"
+            ? "flex min-h-0 flex-1 flex-col gap-4 px-10 pb-10"
+            : "flex min-h-0 flex-1 flex-col gap-4 p-6"
+        }
+      >
         {route.kind === "module" ? (
           <ModuleScreen
             id={route.id}

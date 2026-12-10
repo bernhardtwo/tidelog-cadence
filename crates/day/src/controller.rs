@@ -1,3 +1,4 @@
+use cadence_core::activity::Activity;
 use cadence_core::alarm::{Alarm, AlarmKind, AlarmPolicy, AlarmScheduler, record_raised};
 use cadence_core::block::{BlockKind, BlockTemplate, DayTemplate};
 use cadence_core::clock::Clock;
@@ -901,7 +902,29 @@ impl DayController {
                 self.now.minute_of_day(),
             )),
             pushups: block.pushups_on_break,
+            work: self.counts_as_work(&block.activity_id),
         })
+    }
+
+    fn counts_as_work(&self, activity_id: &str) -> bool {
+        self.document
+            .as_ref()
+            .and_then(|document| {
+                document
+                    .activities
+                    .iter()
+                    .find(|activity| activity.id == activity_id)
+            })
+            .map_or_else(
+                || {
+                    Activity {
+                        id: activity_id.to_owned(),
+                        ..Activity::default()
+                    }
+                    .counts_as_work()
+                },
+                Activity::counts_as_work,
+            )
     }
 
     fn current_view(&self, index: usize) -> Option<CurrentView> {

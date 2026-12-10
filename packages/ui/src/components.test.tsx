@@ -22,18 +22,37 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("uses display type, uppercase and only token classes", () => {
-    render(<Button kind="primary">Start</Button>);
+  it("is outlined by default, like the Teams buttons", () => {
+    render(<Button>Skip</Button>);
     const button = screen.getByRole("button");
     expect(button.className).toContain("font-display");
     expect(button.className).toContain("uppercase");
-    expect(button.className).toContain("bg-accent");
+    expect(button.className).toContain("border-2");
+    expect(button.className).toContain("border-line");
+    expect(button.className).toContain("bg-transparent");
     expect(button.className).not.toMatch(/scale|#/);
   });
 
-  it("is large when asked", () => {
+  it("fills the primary button and turns it to the accent on hover", () => {
+    render(<Button kind="primary">Start</Button>);
+    const button = screen.getByRole("button");
+    expect(button.className).toContain("bg-text");
+    expect(button.className).toContain("text-bg");
+    expect(button.className).toContain("hover:bg-accent");
+    expect(button.className).toContain("hover:text-on-accent");
+  });
+
+  it("outlines the strong button with the text color", () => {
+    render(<Button kind="outline">Finish</Button>);
+    expect(screen.getByRole("button").className).toContain("border-text");
+  });
+
+  it("is large and full width when asked", () => {
     render(<Button size="large">Start</Button>);
-    expect(screen.getByRole("button").className).toContain("h-16");
+    const button = screen.getByRole("button");
+    expect(button.className).toContain("h-16");
+    expect(button.className).toContain("w-full");
+    expect(button.className).toContain("text-title");
   });
 });
 
@@ -53,12 +72,13 @@ describe("Label", () => {
 });
 
 describe("Card", () => {
-  it("wraps content on a surface", () => {
+  it("is a bordered panel with its label", () => {
     render(<Card title="Today">body</Card>);
-    expect(screen.getByRole("region", { name: "Today" })).toHaveProperty(
-      "textContent",
-      "Todaybody",
-    );
+    const region = screen.getByRole("region", { name: "Today" });
+    expect(region).toHaveProperty("textContent", "Todaybody");
+    expect(region.className).toContain("border-2");
+    expect(region.className).toContain("border-line");
+    expect(region.className).not.toContain("bg-surface");
   });
 });
 
@@ -75,28 +95,44 @@ describe("Timer", () => {
 describe("Block", () => {
   const block = { name: "Deep work", start: 9 * 60, end: 11 * 60 };
 
-  it("shows the name, the range and the state", () => {
+  it("is a row with the start time, the name and the range", () => {
     render(<Block {...block} state="upcoming" />);
+    const item = screen.getByRole("listitem");
     expect(screen.getByText("Deep work").className).toContain("uppercase");
-    expect(screen.getByText("09:00 - 11:00").className).toContain("tabular-nums");
+    expect(screen.getByText("09:00").className).toContain("tabular-nums");
+    expect(screen.getByText("09:00 - 11:00 · 2h").className).toContain("tabular-nums");
+    expect(item.className).toContain("bg-surface");
+    expect(item.className).toContain("border-transparent");
   });
 
-  it("fills the current active block with the accent", () => {
-    render(<Block {...block} state="active" current />);
+  it("fills the current active block with the accent and marks it now", () => {
+    render(<Block {...block} state="active" current nowLabel="Now" />);
     const item = screen.getByRole("listitem");
     expect(item.getAttribute("data-state")).toBe("active");
     expect(item.className).toContain("bg-accent");
     expect(item.className).toContain("text-on-accent");
+    expect(screen.getByText("Now").className).toContain("uppercase");
   });
 
-  it("outlines the current block while it waits", () => {
-    render(<Block {...block} state="upcoming" current />);
-    expect(screen.getByRole("listitem").className).toContain("border-accent");
+  it("outlines the current block with the text color while it waits", () => {
+    render(<Block {...block} state="upcoming" current nowLabel="Now" />);
+    expect(screen.getByRole("listitem").className).toContain("border-text");
+    expect(screen.getByText("Now").className).toContain("bg-accent");
   });
 
-  it("dims done blocks and strikes skipped ones", () => {
+  it("draws time that is not work with a dotted border and no fill", () => {
+    render(<Block {...block} state="upcoming" work={false} height={300} />);
+    const item = screen.getByRole("listitem");
+    expect(item.className).toContain("border-dotted");
+    expect(item.className).toContain("border-field");
+    expect(item.className).toContain("bg-transparent");
+    expect(item.className).not.toContain("bg-surface");
+    expect(item.style.minHeight).toBe("");
+  });
+
+  it("mutes done blocks and strikes skipped ones", () => {
     const { rerender } = render(<Block {...block} state="done" />);
-    expect(screen.getByRole("listitem").className).toContain("opacity-50");
+    expect(screen.getByRole("listitem").className).toContain("bg-surface-muted");
     rerender(<Block {...block} state="skipped" />);
     expect(screen.getByText("Deep work").className).toContain("line-through");
   });
@@ -106,7 +142,7 @@ describe("Block", () => {
     expect(screen.getByText("Does not fit").className).toContain("text-alert");
   });
 
-  it("grows to the height it is given", () => {
+  it("grows to the height it is given when it is work", () => {
     render(<Block {...block} state="upcoming" height={180} />);
     expect(screen.getByRole("listitem").style.minHeight).toBe("180px");
   });

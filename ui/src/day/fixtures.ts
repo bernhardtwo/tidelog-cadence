@@ -29,6 +29,7 @@ export function blockView(
     skippedAt: null,
     workedMinutes: 0,
     pushups: false,
+    work: true,
     ...overrides,
   };
 }
@@ -81,7 +82,7 @@ export function sampleDay(overrides: Partial<DayView> = {}): DayView {
         pomodoroCount: 12,
         pushups: true,
       }),
-      blockView({ index: 1, name: "Lunch", start: 900, end: 960 }),
+      blockView({ index: 1, name: "Lunch", start: 900, end: 960, work: false }),
       blockView({
         index: 2,
         name: "French",

@@ -39,6 +39,7 @@ fn activity(id: &str, name: &str, color: &str) -> Activity {
         id: id.into(),
         name: name.into(),
         color: color.into(),
+        work: None,
     }
 }
 
