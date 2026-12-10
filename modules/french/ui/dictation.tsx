@@ -17,7 +17,7 @@ const ACCENTS = ["à", "â", "é", "è", "ê", "ë", "î", "ï", "ô", "ù", "û
 const MARK = {
   equal: "",
   extra: "text-alert underline decoration-alert decoration-2 underline-offset-4",
-  missing: "text-accent-text underline decoration-accent decoration-2 underline-offset-4",
+  missing: "text-accent-text underline decoration-accent-text decoration-2 underline-offset-4",
 } as const;
 
 interface DictationProps {

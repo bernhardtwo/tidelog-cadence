@@ -5,7 +5,7 @@ import type { Text } from "./text.ts";
 const SEGMENT: Record<SegmentKind, string> = {
   text: "",
   silent: "text-text-muted",
-  nasal: "underline decoration-accent decoration-2 underline-offset-4",
+  nasal: "underline decoration-accent-text decoration-2 underline-offset-4",
   link: "text-accent-text",
 };
 

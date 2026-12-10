@@ -1,4 +1,11 @@
 import { expect, test } from "@playwright/test";
+import {
+  CHECKED,
+  LISTEN,
+  OVERVIEW,
+  PHRASE,
+  PREFERENCES,
+} from "../../modules/french/ui/fixtures.ts";
 import { sampleDay } from "../src/day/fixtures.ts";
 import type { ModuleInfo } from "../src/shell/backend.ts";
 import { mockBackend } from "./backend.ts";
@@ -9,8 +16,7 @@ interface ModuleShot {
   readonly info: ModuleInfo;
   readonly replies: Record<string, unknown>;
   readonly heading: string;
-  readonly click?: string;
-  readonly expect?: string;
+  readonly steps?: readonly { readonly click: string; readonly expect: string }[];
 }
 
 const base = {
@@ -71,7 +77,41 @@ const MODULES: readonly ModuleShot[] = [
       },
     },
     heading: "networks",
-    ...(view === "review" ? { click: "Study all", expect: "Which port does DNS use?" } : {}),
+    ...(view === "review"
+      ? { steps: [{ click: "Study all", expect: "Which port does DNS use?" }] }
+      : {}),
+  })),
+  ...(
+    [
+      { view: "decks", card: PHRASE, steps: [] },
+      {
+        view: "review",
+        card: PHRASE,
+        steps: [
+          { click: "Review french", expect: "Show answer" },
+          { click: "Show answer · Space", expect: "Los niños llegan tarde." },
+        ],
+      },
+      {
+        view: "dictation",
+        card: LISTEN,
+        steps: [
+          { click: "Dictation french", expect: "Write what you heard" },
+          { click: "Check · Enter", expect: "sont" },
+        ],
+      },
+    ] as const
+  ).map(({ view, card, steps }) => ({
+    name: `french-${view}`,
+    info: { ...base, id: "french", title: "French", route: "/french", shortcut: null },
+    replies: {
+      "plugin:french|preferences": PREFERENCES,
+      "plugin:french|list_decks": OVERVIEW,
+      "plugin:french|next_card": card,
+      "plugin:french|check_dictation": CHECKED,
+    },
+    heading: "Import a deck",
+    steps,
   })),
 ];
 
@@ -87,9 +127,9 @@ for (const scheme of ["dark", "light"] as const) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`/#${shot.info.route}`);
       await expect(page.getByText(shot.heading).first()).toBeVisible();
-      if (shot.click !== undefined && shot.expect !== undefined) {
-        await page.getByRole("button", { name: shot.click }).click();
-        await expect(page.getByText(shot.expect).first()).toBeVisible();
+      for (const step of shot.steps ?? []) {
+        await page.getByRole("button", { name: step.click }).first().click();
+        await expect(page.getByText(step.expect).first()).toBeVisible();
       }
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: `../qa/${shot.info.id}/${shot.name}-${scheme}.png` });
