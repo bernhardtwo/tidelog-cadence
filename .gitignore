@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+app/gen/
+qa/
+test-results/
+playwright-report/
+.serena/
+.DS_Store
+*.tsbuildinfo

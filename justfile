@@ -1,0 +1,35 @@
+set dotenv-load := false
+
+default: check
+
+profile := env_var_or_default("CADENCE_PROFILE", "")
+
+dev:
+    pnpm install --frozen-lockfile
+    pnpm --filter @tidelog-cadence/app dev
+
+fmt:
+    cargo fmt --all
+    pnpm exec biome format --write
+
+lint:
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets -- -D warnings
+    cargo xtask check-text
+    pnpm exec biome check
+    pnpm typecheck
+
+test:
+    cargo test --workspace
+    pnpm test
+
+deny:
+    cargo deny check bans licenses sources advisories
+
+audit:
+    cargo audit
+
+secrets:
+    gitleaks detect --source . --no-banner --redact
+
+check: lint test deny audit secrets

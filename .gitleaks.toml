@@ -1,0 +1,11 @@
+title = "Tidelog Cadence"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lockfiles only hold public package checksums"
+paths = [
+  '''(^|/)Cargo\.lock$''',
+  '''(^|/)pnpm-lock\.yaml$''',
+]
