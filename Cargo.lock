@@ -3799,6 +3799,7 @@ dependencies = [
 name = "tidelog-cadence"
 version = "0.1.0"
 dependencies = [
+ "cadence-core",
  "cadence-host",
  "cadence-manifest",
  "cadence-module-example",

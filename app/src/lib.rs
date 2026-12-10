@@ -1,8 +1,11 @@
+mod core_commands;
+pub mod documents;
 mod error;
 mod modules;
 
 use cadence_host::{ModuleHost, Profile};
 use cadence_manifest::ModuleManifest;
+use documents::Documents;
 use tauri::{Manager, Runtime};
 
 pub use error::AppError;
@@ -25,16 +28,22 @@ pub fn builder<R: Runtime>(
     builder: tauri::Builder<R>,
     profile: Profile,
 ) -> Result<tauri::Builder<R>, AppError> {
+    let documents = Documents::new(&profile);
     let host = ModuleHost::new(profile, manifests()?);
     let mut builder = builder.invoke_handler(tauri::generate_handler![
         modules::list_modules,
         modules::set_module_enabled,
         modules::set_module_setting,
+        core_commands::app_info,
+        core_commands::settings_get,
+        core_commands::settings_save,
+        core_commands::template_get,
+        core_commands::template_save,
     ]);
     for plugin in generated::plugins::<R>(&host)? {
         builder = builder.plugin(plugin);
     }
-    Ok(builder.manage(host).setup(|app| {
+    Ok(builder.manage(host).manage(documents).setup(|app| {
         app.state::<ModuleHost>().restore(app.handle())?;
         Ok(())
     }))

@@ -8,6 +8,11 @@
     "core:event:allow-unlisten",
     "allow-list-modules",
     "allow-set-module-enabled",
-    "allow-set-module-setting"
+    "allow-set-module-setting",
+    "allow-app-info",
+    "allow-settings-get",
+    "allow-settings-save",
+    "allow-template-get",
+    "allow-template-save"
   ]
 }

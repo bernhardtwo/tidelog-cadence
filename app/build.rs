@@ -2,7 +2,16 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::{env, fs};
 
-const APP_COMMANDS: &[&str] = &["list_modules", "set_module_enabled", "set_module_setting"];
+const APP_COMMANDS: &[&str] = &[
+    "list_modules",
+    "set_module_enabled",
+    "set_module_setting",
+    "app_info",
+    "settings_get",
+    "settings_save",
+    "template_get",
+    "template_save",
+];
 
 fn main() {
     if let Err(error) = generate() {

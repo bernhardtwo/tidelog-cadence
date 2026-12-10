@@ -1,5 +1,7 @@
 use cadence_host::{HostError, ProfileError};
 use cadence_manifest::ManifestError;
+
+use crate::documents::DocumentsError;
 use serde::Serialize;
 
 #[derive(Debug, thiserror::Error)]
@@ -12,6 +14,8 @@ pub enum AppError {
     Profile(#[from] ProfileError),
     #[error(transparent)]
     Tauri(#[from] tauri::Error),
+    #[error(transparent)]
+    Documents(#[from] DocumentsError),
 }
 
 impl Serialize for AppError {
