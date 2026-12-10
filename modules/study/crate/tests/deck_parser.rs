@@ -6,7 +6,7 @@
 )]
 
 use cadence_module_study::card::{CardKind, card_id, normalize_text, render_cloze};
-use cadence_module_study::deck_parser::{DeckParseResult, parse_deck};
+use cadence_module_study::deck_parser::{DeckParseResult, parse_deck, parse_tags, read_header};
 
 const FRONT_MATTER: &str = "---\ndeck: test\n---\n";
 
@@ -270,4 +270,45 @@ fn continuation_lines_join_the_front_of_a_cloze_and_unknown_prefixes_are_text() 
     assert_eq!(result.cards.len(), 2);
     assert_eq!(result.cards[0].front, "first line {{x}}\nsecond line");
     assert_eq!(result.cards[1].back, "Note: this stays\nNext: too");
+}
+
+#[test]
+fn the_header_gives_deck_tags_and_numbered_body_lines() {
+    let header = read_header(
+        "\u{feff}---\r\ndeck: fr\r\ntags: [a, b]\r\n---\r\nFR: chat\r\nES: el gato\r\n",
+        "fr.md",
+    );
+    assert_eq!(header.deck, "fr");
+    assert_eq!(header.tags, vec!["a", "b"]);
+    assert_eq!(header.errors.len(), 0);
+    let lines: Vec<(usize, &str)> = header
+        .body
+        .iter()
+        .map(|line| (line.number, line.text.as_str()))
+        .collect();
+    assert_eq!(lines, vec![(5, "FR: chat"), (6, "ES: el gato"), (7, "")]);
+
+    let bare = read_header("FR: chat\n", "decks/words.md");
+    assert_eq!(bare.deck, "words");
+    assert_eq!(bare.errors.len(), 1);
+    assert_eq!(bare.body[0].number, 1);
+}
+
+#[test]
+fn tags_read_with_or_without_brackets() {
+    assert_eq!(parse_tags("[read, listen]"), vec!["read", "listen"]);
+    assert_eq!(parse_tags(" read ,shadow "), vec!["read", "shadow"]);
+    assert_eq!(parse_tags("[]").len(), 0);
+}
+
+#[test]
+fn french_kinds_have_the_names_cadence_stores() {
+    for (kind, name) in [
+        (CardKind::FrenchRead, "fr-read"),
+        (CardKind::FrenchListen, "fr-listen"),
+        (CardKind::FrenchShadow, "fr-shadow"),
+    ] {
+        assert_eq!(kind.name(), name);
+        assert_eq!(CardKind::parse(name), Some(kind));
+    }
 }

@@ -7,6 +7,9 @@ pub enum CardKind {
     Question,
     TypeIn,
     Cloze,
+    FrenchRead,
+    FrenchListen,
+    FrenchShadow,
 }
 
 impl CardKind {
@@ -16,14 +19,24 @@ impl CardKind {
             Self::Question => "question",
             Self::TypeIn => "typein",
             Self::Cloze => "cloze",
+            Self::FrenchRead => "fr-read",
+            Self::FrenchListen => "fr-listen",
+            Self::FrenchShadow => "fr-shadow",
         }
     }
 
     #[must_use]
     pub fn parse(name: &str) -> Option<Self> {
-        [Self::Question, Self::TypeIn, Self::Cloze]
-            .into_iter()
-            .find(|kind| kind.name() == name)
+        [
+            Self::Question,
+            Self::TypeIn,
+            Self::Cloze,
+            Self::FrenchRead,
+            Self::FrenchListen,
+            Self::FrenchShadow,
+        ]
+        .into_iter()
+        .find(|kind| kind.name() == name)
     }
 }
 

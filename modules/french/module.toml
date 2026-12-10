@@ -1,0 +1,63 @@
+id = "french"
+title = "French"
+version = "0.1.0"
+author = "Tidelog Cadence contributors"
+license = "MPL-2.0"
+crate = "cadence-module-french"
+route = "/french"
+platforms = ["macos", "linux"]
+commands = ["list_decks", "import_deck", "delete_deck", "preferences", "next_card", "check_dictation", "grade_card", "undo_grade"]
+
+[[settings]]
+key = "new_cards_per_day"
+label = "New French cards a day"
+kind = "number"
+min = 0
+max = 500
+default = 10
+
+[[settings]]
+key = "variant"
+label = "Variant"
+kind = "choice"
+options = ["fr-FR", "fr-CA"]
+default = "fr-FR"
+
+[[settings]]
+key = "slow_rate"
+label = "Slow speed, percent of normal"
+kind = "number"
+min = 50
+max = 90
+default = 75
+
+[[settings]]
+key = "autoplay"
+label = "Play when the card shows"
+kind = "toggle"
+default = true
+
+[[settings]]
+key = "show_ipa"
+label = "Show IPA"
+kind = "choice"
+options = ["always", "flip", "never"]
+default = "flip"
+
+[[settings]]
+key = "hints"
+label = "Hints for Spanish speakers"
+kind = "toggle"
+default = true
+
+[[settings]]
+key = "mark_liaisons"
+label = "Mark liaisons and silent letters"
+kind = "toggle"
+default = true
+
+[[settings]]
+key = "ignore_punctuation"
+label = "Ignore punctuation and case in dictation"
+kind = "toggle"
+default = true

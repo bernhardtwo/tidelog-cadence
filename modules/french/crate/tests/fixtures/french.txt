@@ -1,0 +1,67 @@
+---
+deck: french
+tags: [fr]
+---
+# Vocabulario
+
+@id: boulangerie
+FR: boulangerie
+ES: la panadería
+GENDER: f
+IPA: bu.lɑ̃ʒ.ʁi
+SPELL: bou.l{an}g[e].ri[e]
+HINT: bou | u | Como la u de «luna». En francés, ou siempre suena u; la u sola es otra cosa.
+HINT: lan | ɑ̃ | Nasal: di «a» con la boca abierta y deja salir aire por la nariz. La n no se pronuncia.
+HINT: ge | ʒ | Como la s de «measure» en inglés. La e no suena: sirve para que la g no sea dura.
+HINT: rie | ʁi | La r va al fondo de la garganta, parecida a una j suave. La e final no suena.
+EX: Je vais à la boulangerie. | Voy a la panadería.
+AUDIO: audio/boulangerie.ogg
+SOURCE: Lingua Libre
+CARDS: read
+
+FR: seuil
+ES: el umbral
+GENDER: m
+IPA: lə sœj
+SPELL: seuil
+HINT: euil | œj | Di «e» con los labios redondeados como para «o» y termina con una i breve.
+EX: Il attend sur le seuil. | Espera en el umbral.
+
+# Frases
+
+PHRASE: Les‿z {en}f{an}[ts] s{on}t‿t? {en} retar[d].
+ES: Los niños llegan tarde.
+LIT: los niños están en retraso
+IPA: le.z‿ɑ̃.fɑ̃ sɔ̃.(t‿)ɑ̃ ʁə.taʁ
+NOTE: les‿enfants: tras les la s se pega a la vocal y suena z.
+NOTE: sont‿en: opcional; al hablar rápido casi siempre se omite.
+NOTE: enfants, retard: la consonante final no suena.
+AUDIO: audio/enfants-retard.ogg
+SOURCE: Lingua Libre
+CARDS: read, listen, shadow
+
+PHRASE: Ils‿z {on}[t] deux‿z {en}f{an}[ts].
+ES: Tienen dos hijos.
+IPA: il.z‿ɔ̃ dø.z‿ɑ̃.fɑ̃
+NOTE: ils‿ont: la s de ils se pega a ont y suena z; en ils sont no hay liaison.
+NOTE: deux‿enfants: la x se pega a la vocal y suena z.
+AUDIO: audio/deux-enfants.ogg
+SOURCE: Lingua Libre
+CARDS: read, listen
+
+PHRASE: Je voudrai[s] {un} café, s’il vous plaî[t].
+ES: Quisiera un café, por favor.
+IPA: ʒə vu.dʁɛ ɛ̃ ka.fe sil vu plɛ
+NOTE: voudrais: la r al fondo de la garganta, no la r española.
+NOTE: vous: ou es una u española; no la conviertas en la u francesa.
+NOTE: un: nasal, sin cerrar con n.
+NOTE: plaît: la t final no suena; termina en è abierta.
+AUDIO: audio/voudrais-cafe.ogg
+SOURCE: Lingua Libre
+CARDS: read, shadow
+
+PHRASE: On se voi[t] dem{ain} ?
+ES: ¿Nos vemos mañana?
+IPA: ɔ̃ sə vwa də.mɛ̃
+NOTE: demain: ain es nasal, como en pain.
+CARDS: read, listen

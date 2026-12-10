@@ -213,3 +213,70 @@ fn a_missing_card_is_none() {
     let repository = Repository::new(&database);
     assert!(repository.card("nope").unwrap().is_none());
 }
+
+#[test]
+fn present_cards_come_in_file_order_with_their_memory() {
+    let database = Database::open_in_memory().unwrap();
+    let repository = Repository::new(&database);
+    let mut french = card("c", "d1", 2);
+    french.kind = CardKind::FrenchListen;
+    repository
+        .sync_cards(
+            &[card("b", "d1", 9), french.clone(), card("a", "d2", 1)],
+            NOW,
+        )
+        .unwrap();
+    repository
+        .sync_cards(&[card("b", "d1", 9), french], NOW + 1)
+        .unwrap();
+    let before = repository.card("c").unwrap().unwrap();
+    assert_eq!(before.kind, CardKind::FrenchListen);
+    let after = reviewed(NOW + SECONDS_PER_DAY);
+    repository
+        .record_review(&before, &after, Rating::Good, 0, NOW)
+        .unwrap();
+    let present = repository.present_cards().unwrap();
+    let ids: Vec<&str> = present.iter().map(|card| card.id.as_str()).collect();
+    assert_eq!(ids, vec!["c", "b"]);
+    assert_eq!(present[0].memory.due, after.due);
+}
+
+#[test]
+fn reviews_inside_a_window_name_their_cards_once() {
+    let database = Database::open_in_memory().unwrap();
+    let repository = Repository::new(&database);
+    repository
+        .sync_cards(
+            &[card("a", "d", 1), card("b", "d", 2), card("c", "d", 3)],
+            NOW,
+        )
+        .unwrap();
+    for (id, at) in [
+        ("b", NOW),
+        ("a", NOW + 10),
+        ("b", NOW + 20),
+        ("c", NOW - 100),
+    ] {
+        let before = repository.card(id).unwrap().unwrap();
+        repository
+            .record_review(
+                &before,
+                &reviewed(NOW + SECONDS_PER_DAY),
+                Rating::Good,
+                0,
+                at,
+            )
+            .unwrap();
+    }
+    assert_eq!(
+        repository.reviewed_between(NOW, NOW + 3600).unwrap(),
+        vec!["a", "b"]
+    );
+    assert_eq!(
+        repository
+            .reviewed_between(NOW + 21, NOW + 3600)
+            .unwrap()
+            .len(),
+        0
+    );
+}

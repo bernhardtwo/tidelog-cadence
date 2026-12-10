@@ -7,7 +7,7 @@
 
 use cadence_host::{ModuleStore, Profile};
 use cadence_module_study::card::CardKind;
-use cadence_module_study::deck_files::{DeckFiles, DeckFilesError, deck_file_name};
+use cadence_module_study::deck_files::{DeckFiles, DeckFilesError, DeckText, deck_file_name};
 
 fn files() -> (tempfile::TempDir, ModuleStore, DeckFiles) {
     let dir = tempfile::tempdir().unwrap();
@@ -120,4 +120,26 @@ fn file_names_are_plain_markdown_names() {
             "{bad}"
         );
     }
+}
+
+#[test]
+fn every_markdown_file_reads_back_as_text_in_name_order() {
+    let (_dir, store, files) = files();
+    files.write("b", "FR: chat\n").unwrap();
+    files.write("a.md", "Q: q\nA: a\n").unwrap();
+    store.write("decks/notes.txt", b"skip").unwrap();
+    let texts = files.read_all().unwrap();
+    assert_eq!(
+        texts,
+        vec![
+            DeckText {
+                file: "a.md".to_owned(),
+                text: "Q: q\nA: a\n".to_owned()
+            },
+            DeckText {
+                file: "b.md".to_owned(),
+                text: "FR: chat\n".to_owned()
+            },
+        ]
+    );
 }

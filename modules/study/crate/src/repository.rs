@@ -170,6 +170,23 @@ impl<'a> Repository<'a> {
             .optional()?)
     }
 
+    pub fn present_cards(&self) -> Result<Vec<CardRecord>, RepositoryError> {
+        self.cards(
+            "orphaned = 0 ORDER BY deck, source_file, source_line, id",
+            &[],
+        )
+    }
+
+    pub fn reviewed_between(&self, from: i64, to: i64) -> Result<Vec<String>, RepositoryError> {
+        let mut statement = self.database.connection().prepare(
+            "SELECT DISTINCT card_id FROM review_log \
+             WHERE reviewed_at >= :from AND reviewed_at < :to ORDER BY card_id",
+        )?;
+        let rows =
+            statement.query_map(named_params! { ":from": from, ":to": to }, |row| row.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
+
     pub fn counts(&self, due_until: i64) -> Result<CardCounts, RepositoryError> {
         Ok(self.database.connection().query_row(
             "SELECT

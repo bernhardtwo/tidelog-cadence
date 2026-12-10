@@ -1,0 +1,12 @@
+[default]
+description = "Everything the French module needs while it is enabled."
+permissions = [
+  "allow-list-decks",
+  "allow-import-deck",
+  "allow-delete-deck",
+  "allow-preferences",
+  "allow-next-card",
+  "allow-check-dictation",
+  "allow-grade-card",
+  "allow-undo-grade",
+]

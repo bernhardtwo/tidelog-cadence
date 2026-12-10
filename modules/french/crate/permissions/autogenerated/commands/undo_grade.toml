@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-undo-grade"
+description = "Enables the undo_grade command without any pre-configured scope."
+commands.allow = ["undo_grade"]
+
+[[permission]]
+identifier = "deny-undo-grade"
+description = "Denies the undo_grade command without any pre-configured scope."
+commands.deny = ["undo_grade"]

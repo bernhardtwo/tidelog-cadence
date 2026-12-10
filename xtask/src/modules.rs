@@ -20,7 +20,10 @@ pub const MODULE_DEPENDENCIES: &[&str] = &[
 pub const MODULE_BUILD_DEPENDENCIES: &[&str] = &["tauri-plugin"];
 pub const MODULE_DEV_DEPENDENCIES: &[&str] =
     &["cadence-host", "serde_json", "tauri", "tempfile", "tokio"];
-pub const MODULE_EXTRA_DEPENDENCIES: &[(&str, &[&str])] = &[("study", &["rusqlite"])];
+pub const MODULE_EXTRA_DEPENDENCIES: &[(&str, &[&str])] = &[
+    ("french", &["cadence-module-study"]),
+    ("study", &["rusqlite"]),
+];
 
 #[derive(Debug, thiserror::Error)]
 pub enum XtaskError {

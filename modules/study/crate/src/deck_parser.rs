@@ -15,9 +15,18 @@ pub struct DeckParseResult {
     pub errors: Vec<ParseError>,
 }
 
-struct Line<'a> {
-    number: usize,
-    text: &'a str,
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct DeckLine {
+    pub number: usize,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct DeckHeader {
+    pub deck: String,
+    pub tags: Vec<String>,
+    pub errors: Vec<ParseError>,
+    pub body: Vec<DeckLine>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
@@ -53,12 +62,12 @@ fn trim(text: &str) -> &str {
     text.trim_matches(|character| character == ' ' || character == '\t')
 }
 
-fn split_lines(text: &str) -> Vec<Line<'_>> {
+fn split_lines(text: &str) -> Vec<DeckLine> {
     text.split('\n')
         .enumerate()
-        .map(|(index, line)| Line {
+        .map(|(index, line)| DeckLine {
             number: index + 1,
-            text: line.strip_suffix('\r').unwrap_or(line),
+            text: line.strip_suffix('\r').unwrap_or(line).to_owned(),
         })
         .collect()
 }
@@ -83,7 +92,8 @@ fn stem_of(file_name: &str) -> String {
     }
 }
 
-fn parse_tags(value: &str) -> Vec<String> {
+#[must_use]
+pub fn parse_tags(value: &str) -> Vec<String> {
     let inner = trim(value);
     let inner = inner
         .strip_prefix('[')
@@ -126,7 +136,7 @@ impl Parser<'_> {
         block.unsupported = true;
     }
 
-    fn read_line(&self, block: &mut Block, line: &Line<'_>, trimmed: &str) {
+    fn read_line(&self, block: &mut Block, line: &DeckLine, trimmed: &str) {
         if block.unsupported {
             return;
         }
@@ -220,7 +230,11 @@ impl Parser<'_> {
             return;
         }
         let made = match kind {
-            CardKind::Question | CardKind::TypeIn => {
+            CardKind::Question
+            | CardKind::TypeIn
+            | CardKind::FrenchRead
+            | CardKind::FrenchListen
+            | CardKind::FrenchShadow => {
                 let Some(answer) = block
                     .answer
                     .filter(|answer| !normalize_text(answer).is_empty())
@@ -279,14 +293,14 @@ impl Parser<'_> {
     }
 }
 
-fn front_matter(lines: &[Line<'_>], file_name: &str, result: &mut DeckParseResult) -> usize {
-    if lines.first().is_none_or(|line| trim(line.text) != "---") {
+fn front_matter(lines: &[DeckLine], file_name: &str, result: &mut DeckHeader) -> usize {
+    if lines.first().is_none_or(|line| trim(&line.text) != "---") {
         return 0;
     }
     let Some(close) = lines
         .iter()
         .skip(1)
-        .position(|line| trim(line.text) == "---")
+        .position(|line| trim(&line.text) == "---")
         .map(|at| at + 1)
     else {
         result.errors.push(ParseError {
@@ -297,7 +311,7 @@ fn front_matter(lines: &[Line<'_>], file_name: &str, result: &mut DeckParseResul
         return 0;
     };
     for line in &lines[1..close] {
-        let text = trim(line.text);
+        let text = trim(&line.text);
         if text.is_empty() {
             continue;
         }
@@ -319,29 +333,41 @@ fn front_matter(lines: &[Line<'_>], file_name: &str, result: &mut DeckParseResul
 }
 
 #[must_use]
-pub fn parse_deck(text: &str, file_name: &str) -> DeckParseResult {
+pub fn read_header(text: &str, file_name: &str) -> DeckHeader {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let lines = split_lines(text);
-    let mut result = DeckParseResult::default();
-    let start = front_matter(&lines, file_name, &mut result);
-    if result.deck.is_empty() {
-        result.deck = stem_of(file_name);
-        result.errors.push(ParseError {
+    let mut lines = split_lines(text);
+    let mut header = DeckHeader::default();
+    let start = front_matter(&lines, file_name, &mut header);
+    if header.deck.is_empty() {
+        header.deck = stem_of(file_name);
+        header.errors.push(ParseError {
             file: file_name.to_owned(),
             line: 1,
-            message: format!("no deck in the front matter, using \"{}\"", result.deck),
+            message: format!("no deck in the front matter, using \"{}\"", header.deck),
         });
     }
+    header.body = lines.split_off(start.min(lines.len()));
+    header
+}
+
+#[must_use]
+pub fn parse_deck(text: &str, file_name: &str) -> DeckParseResult {
+    let header = read_header(text, file_name);
+    let mut result = DeckParseResult {
+        deck: header.deck,
+        tags: header.tags,
+        ..DeckParseResult::default()
+    };
     let mut parser = Parser {
         file: file_name,
         deck: result.deck.clone(),
         seen: BTreeSet::new(),
         cards: Vec::new(),
-        errors: std::mem::take(&mut result.errors),
+        errors: header.errors,
     };
     let mut block: Option<Block> = None;
-    for line in &lines[start.min(lines.len())..] {
-        let trimmed = trim(line.text);
+    for line in &header.body {
+        let trimmed = trim(&line.text);
         if trimmed.is_empty() {
             if let Some(done) = block.take() {
                 parser.finish(done);

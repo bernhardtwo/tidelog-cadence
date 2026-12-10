@@ -436,6 +436,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "cadence-module-french"
+version = "0.1.0"
+dependencies = [
+ "cadence-host",
+ "cadence-manifest",
+ "cadence-module-study",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "cadence-module-notes"
 version = "0.1.0"
 dependencies = [
@@ -4253,6 +4268,7 @@ dependencies = [
  "cadence-host",
  "cadence-manifest",
  "cadence-module-example",
+ "cadence-module-french",
  "cadence-module-notes",
  "cadence-module-study",
  "serde",

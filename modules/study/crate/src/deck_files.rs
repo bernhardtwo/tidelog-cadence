@@ -23,6 +23,12 @@ pub struct DeckFile {
     pub deck: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeckText {
+    pub file: String,
+    pub text: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ScanResult {
     pub cards: Vec<CardRecord>,
@@ -80,14 +86,25 @@ impl DeckFiles {
         Ok(())
     }
 
-    pub fn scan(&self) -> Result<ScanResult, DeckFilesError> {
-        let mut result = ScanResult::default();
+    pub fn read_all(&self) -> Result<Vec<DeckText>, DeckFilesError> {
+        let mut texts = Vec::new();
         for file in self.store.list(DECKS_DIR)? {
             if !is_markdown(&file) {
                 continue;
             }
             let bytes = self.store.read(path(&file))?;
-            let parsed = parse_deck(&String::from_utf8_lossy(&bytes), &file);
+            texts.push(DeckText {
+                text: String::from_utf8_lossy(&bytes).into_owned(),
+                file,
+            });
+        }
+        Ok(texts)
+    }
+
+    pub fn scan(&self) -> Result<ScanResult, DeckFilesError> {
+        let mut result = ScanResult::default();
+        for DeckText { file, text } in self.read_all()? {
+            let parsed = parse_deck(&text, &file);
             result.errors.extend(parsed.errors);
             result
                 .cards

@@ -173,7 +173,11 @@ fn scheduler(settings: &StudySettings) -> Result<Scheduler, SchedulerError> {
 fn prompt(card: &CardRecord) -> String {
     match card.kind {
         CardKind::Cloze => render_cloze(&card.front, card.cloze_index, GAP_PLACEHOLDER),
-        CardKind::Question | CardKind::TypeIn => card.front.clone(),
+        CardKind::Question
+        | CardKind::TypeIn
+        | CardKind::FrenchRead
+        | CardKind::FrenchListen
+        | CardKind::FrenchShadow => card.front.clone(),
     }
 }
 
@@ -332,7 +336,11 @@ impl Study {
         Ok(Revealed {
             full: match card.kind {
                 CardKind::Cloze => render_cloze(&card.front, 0, GAP_PLACEHOLDER),
-                CardKind::Question | CardKind::TypeIn => card.front.clone(),
+                CardKind::Question
+                | CardKind::TypeIn
+                | CardKind::FrenchRead
+                | CardKind::FrenchListen
+                | CardKind::FrenchShadow => card.front.clone(),
             },
             correct: (card.kind == CardKind::TypeIn)
                 .then(|| typed.map(|typed| answer_matches(typed, &card.back)))
