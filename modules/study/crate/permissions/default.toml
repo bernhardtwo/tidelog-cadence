@@ -1,0 +1,11 @@
+[default]
+description = "Everything the study module needs while it is enabled."
+permissions = [
+  "allow-list-decks",
+  "allow-import-deck",
+  "allow-delete-deck",
+  "allow-next-card",
+  "allow-reveal-card",
+  "allow-grade-card",
+  "allow-undo-grade",
+]

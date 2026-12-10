@@ -5,9 +5,12 @@ import { mockBackend } from "./backend.ts";
 import { scenario } from "./scenario.ts";
 
 interface ModuleShot {
+  readonly name: string;
   readonly info: ModuleInfo;
   readonly replies: Record<string, unknown>;
   readonly heading: string;
+  readonly click?: string;
+  readonly expect?: string;
 }
 
 const base = {
@@ -25,6 +28,7 @@ const NOW = 1_796_800_000;
 
 const MODULES: readonly ModuleShot[] = [
   {
+    name: "notes",
     info: { ...base, id: "notes", title: "Notes", route: "/notes", shortcut: "mod+n" },
     replies: {
       "plugin:notes|list_notes": [
@@ -40,11 +44,40 @@ const MODULES: readonly ModuleShot[] = [
     },
     heading: "Buy rice and lentils",
   },
+  ...(["decks", "review"] as const).map((view) => ({
+    name: `study-${view}`,
+    info: { ...base, id: "study", title: "Study", route: "/study", shortcut: null },
+    replies: {
+      "plugin:study|list_decks": {
+        decks: [
+          { name: "networks", files: ["networks.md"], cards: 42, due: 9, newCards: 5 },
+          { name: "spanish", files: ["spanish.md"], cards: 120, due: 14, newCards: 10 },
+          { name: "logic", files: ["logic.md"], cards: 18, due: 0, newCards: 0 },
+        ],
+        newToday: 2,
+        newLimit: 10,
+        dueTomorrow: 7,
+        orphaned: 0,
+        errors: [{ file: "networks.md", line: 9, message: "missing answer (A:)" }],
+      },
+      "plugin:study|next_card": {
+        id: "cbeb3218f580d7b9",
+        deck: "networks",
+        kind: "question",
+        prompt: "Which port does DNS use?",
+        isNew: true,
+        intervals: [60, 330, 600, 1_382_400],
+        left: 8,
+      },
+    },
+    heading: "networks",
+    ...(view === "review" ? { click: "Study all", expect: "Which port does DNS use?" } : {}),
+  })),
 ];
 
 for (const scheme of ["dark", "light"] as const) {
   for (const shot of MODULES) {
-    test(`${shot.info.id} in ${scheme}`, async ({ page }) => {
+    test(`${shot.name} in ${scheme}`, async ({ page }) => {
       const data = {
         ...scenario({ day: sampleDay() }, scheme),
         modules: [shot.info],
@@ -54,8 +87,12 @@ for (const scheme of ["dark", "light"] as const) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`/#${shot.info.route}`);
       await expect(page.getByText(shot.heading).first()).toBeVisible();
+      if (shot.click !== undefined && shot.expect !== undefined) {
+        await page.getByRole("button", { name: shot.click }).click();
+        await expect(page.getByText(shot.expect).first()).toBeVisible();
+      }
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `../qa/${shot.info.id}/${shot.info.id}-${scheme}.png` });
+      await page.screenshot({ path: `../qa/${shot.info.id}/${shot.name}-${scheme}.png` });
     });
   }
 }

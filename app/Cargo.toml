@@ -24,6 +24,7 @@ thiserror.workspace = true
 # xtask:modules:begin
 cadence-module-example = { path = "../modules/example/crate" }
 cadence-module-notes = { path = "../modules/notes/crate" }
+cadence-module-study = { path = "../modules/study/crate" }
 # xtask:modules:end
 
 [build-dependencies]

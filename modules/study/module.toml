@@ -1,0 +1,25 @@
+id = "study"
+title = "Study"
+version = "0.1.0"
+author = "Tidelog Cadence contributors"
+license = "MPL-2.0"
+crate = "cadence-module-study"
+route = "/study"
+platforms = ["macos", "linux"]
+commands = ["list_decks", "import_deck", "delete_deck", "next_card", "reveal_card", "grade_card", "undo_grade"]
+
+[[settings]]
+key = "new_cards_per_day"
+label = "New cards a day"
+kind = "number"
+min = 0
+max = 500
+default = 10
+
+[[settings]]
+key = "retention"
+label = "Desired retention, percent"
+kind = "number"
+min = 70
+max = 99
+default = 90

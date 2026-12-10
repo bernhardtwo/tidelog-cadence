@@ -1,0 +1,23 @@
+---
+deck: redes/transporte
+tags: [stage-4, sample]
+---
+# Transporte
+
+Q: ¿Por qué DNS usa UDP y cuándo cambia a TCP?
+A: UDP evita el handshake en consultas pequeñas.
+Cambia a TCP cuando la respuesta supera 512 bytes (4096 con EDNS)
+y en las transferencias de zona (AXFR).
+
+T: Filtro de Wireshark para SYN sin ACK
+A: tcp.flags.syn == 1 && tcp.flags.ack == 0
+
+C: El handshake de TCP tiene {{3}} paquetes: {{SYN}}, SYN-ACK y ACK.
+
+@id: puerto-dns
+Q: ¿Qué puerto usa DNS?
+A: El 53, tanto en UDP como en TCP.
+
+IMG: img/tcp-header.png
+MASK: 120,40,80,20 | Puerto de destino
+MASK: 0,40,80,20 | Puerto de origen
