@@ -129,6 +129,24 @@ fn a_running_block_counts_its_elapsed_time_without_pauses() {
 }
 
 #[test]
+fn a_finished_block_keeps_its_pauses_out_of_the_worked_time() {
+    let day = weekday();
+    let mut progress = DayProgress::default();
+    progress.block_mut(0).actual_start = Some(time_of_day(8, 30));
+    progress.block_mut(0).pauses.push(PauseInterval {
+        start: time_of_day(9, 0),
+        end: Some(time_of_day(9, 10)),
+    });
+    progress.block_mut(0).actual_end = Some(time_of_day(10, 0));
+    let now = at(11, 0);
+
+    let planned = plan(&day, &progress, now);
+    let summary = summarize_activity(&day, &planned, &progress, "work", now.minute_of_day);
+
+    assert_eq!(summary.done, Minutes::new(80));
+}
+
+#[test]
 fn untouched_and_skipped_blocks_count_nothing_but_keep_the_target() {
     let mut day = weekday();
     day.blocks

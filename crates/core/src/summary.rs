@@ -55,7 +55,17 @@ pub fn worked_minutes(
         |from, to| progress.map_or(Minutes::ZERO, |found| skipped_within(found, from, to));
     match planned.state {
         BlockState::Done => {
-            (planned.end - planned.start - skips_between(planned.start, planned.end))
+            let paused = progress.map_or(Minutes::ZERO, |found| {
+                found
+                    .pauses
+                    .iter()
+                    .filter_map(|pause| {
+                        let end = pause.end?.min(planned.end);
+                        Some((end - pause.start.max(planned.start)).max(Minutes::ZERO))
+                    })
+                    .sum()
+            });
+            (planned.end - planned.start - paused - skips_between(planned.start, planned.end))
                 .max(Minutes::ZERO)
         }
         BlockState::Active => {
