@@ -176,6 +176,30 @@ describe("French", () => {
     expect(screen.getByText("les‿enfants:", { exact: false })).toBeTruthy();
   });
 
+  it("takes a key pressed as soon as the card or its back is drawn", async () => {
+    const invoke = backend([WORD, null]);
+    show(invoke);
+    const pressed = new Set<string>();
+    const observer = new MutationObserver(() => {
+      if (!pressed.has(" ") && document.body.textContent?.includes("la boulangerie")) {
+        pressed.add(" ");
+        fireEvent.keyDown(window, { key: " " });
+      }
+      if (!pressed.has("3") && document.body.textContent?.includes("la panadería")) {
+        pressed.add("3");
+        fireEvent.keyDown(window, { key: "3" });
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    fireEvent.click(await screen.findByRole("button", { name: "Review french" }));
+    await screen.findByText("All done");
+    observer.disconnect();
+    expect(invoke).toHaveBeenCalledWith(
+      "grade_card",
+      expect.objectContaining({ id: "boulangerie#read", rating: 3 }),
+    );
+  });
+
   it("leaves the marks out when the setting says so", async () => {
     const invoke = backend([PHRASE], { ...PREFERENCES, markLiaisons: false, showIpa: "always" });
     show(invoke);
