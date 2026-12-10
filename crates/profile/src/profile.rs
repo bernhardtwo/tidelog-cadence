@@ -1,6 +1,35 @@
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, DirBuilder, File, OpenOptions, Permissions};
 use std::io;
+use std::os::unix::fs::{DirBuilderExt as _, OpenOptionsExt as _, PermissionsExt as _};
 use std::path::{Path, PathBuf};
+
+const PRIVATE_DIR: u32 = 0o700;
+const PRIVATE_FILE: u32 = 0o600;
+
+pub(crate) fn private_core_dir(profile: &Profile) -> io::Result<PathBuf> {
+    let dir = profile.core_dir();
+    DirBuilder::new()
+        .recursive(true)
+        .mode(PRIVATE_DIR)
+        .create(&dir)?;
+    fs::set_permissions(&dir, Permissions::from_mode(PRIVATE_DIR))?;
+    Ok(dir)
+}
+
+pub(crate) fn private_file(path: &Path) -> io::Result<File> {
+    let file = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .mode(PRIVATE_FILE)
+        .open(path)?;
+    file.set_permissions(Permissions::from_mode(PRIVATE_FILE))?;
+    Ok(file)
+}
+
+pub(crate) fn make_private(path: &Path) -> io::Result<()> {
+    fs::set_permissions(path, Permissions::from_mode(PRIVATE_FILE))
+}
 
 pub const BUNDLE_ID: &str = "app.tidelog.cadence";
 
@@ -68,19 +97,13 @@ impl Profile {
     }
 
     pub fn lock(&self, name: &str) -> Result<FileLock, ProfileError> {
-        let dir = self.core_dir();
-        let path = dir.join(format!("{name}.lock"));
+        let path = self.core_dir().join(format!("{name}.lock"));
         let error = |source| ProfileError::Lock {
             path: path.clone(),
             source,
         };
-        fs::create_dir_all(&dir).map_err(error)?;
-        let file = OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .write(true)
-            .open(&path)
-            .map_err(error)?;
+        private_core_dir(self).map_err(error)?;
+        let file = private_file(&path).map_err(error)?;
         file.lock().map_err(error)?;
         Ok(FileLock { _file: file })
     }

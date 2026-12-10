@@ -1,4 +1,4 @@
-use std::fs::{self, File, OpenOptions, TryLockError};
+use std::fs::{self, File, TryLockError};
 use std::io::{self, Read, Write};
 use std::net::Shutdown;
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -9,6 +9,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 use crate::Profile;
+use crate::profile::{make_private, private_core_dir, private_file};
 
 const LOCK_FILE: &str = "instance.lock";
 const SOCKET_FILE: &str = "instance.sock";
@@ -62,13 +63,8 @@ fn socket_path(profile: &Profile) -> PathBuf {
 
 impl Instance {
     pub fn acquire(profile: &Profile) -> Result<Self, InstanceError> {
-        let dir = profile.core_dir();
-        fs::create_dir_all(&dir)?;
-        let lock = OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .write(true)
-            .open(dir.join(LOCK_FILE))?;
+        let dir = private_core_dir(profile)?;
+        let lock = private_file(&dir.join(LOCK_FILE))?;
         let socket = socket_path(profile);
         match lock.try_lock() {
             Ok(()) => {
@@ -79,6 +75,7 @@ impl Instance {
                     _ => {}
                 }
                 let listener = UnixListener::bind(&socket)?;
+                make_private(&socket)?;
                 Ok(Self::Primary(PrimaryInstance {
                     socket,
                     listener: Some(listener),
