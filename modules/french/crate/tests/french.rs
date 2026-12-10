@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use cadence_host::{ModuleStore, Profile};
+use cadence_host::{ModuleStore, Profile, ProfileStores as _};
 use cadence_manifest::SettingValue;
 use cadence_module_french::{CardView, DATABASE, French, FrenchError, Preferences, Session, Today};
 

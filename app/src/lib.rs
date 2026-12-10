@@ -12,6 +12,7 @@ pub mod tray;
 
 use cadence_host::{HostBackends, Instance, ModuleHost, Profile};
 use cadence_manifest::ModuleManifest;
+use cadence_profile::{Reply, Request};
 use documents::Documents;
 use platform::Platform;
 use tauri::{AppHandle, Manager, Runtime};
@@ -100,7 +101,13 @@ pub fn run() -> Result<(), AppError> {
         .build(tauri::generate_context!())?;
     let handle = app.handle().clone();
     tray::install(&handle)?;
-    instance.on_wake(move || tray::show_main(&handle));
+    instance.serve(move |request| match request {
+        Request::Wake => {
+            tray::show_main(&handle);
+            Reply::Done
+        }
+        Request::ImportRoutines { routines } => routines::remote_import(&handle, &routines),
+    });
     app.run(move |app, event| {
         startup::on_run_event(&event, start_hidden, || tray::show_main(app));
     });

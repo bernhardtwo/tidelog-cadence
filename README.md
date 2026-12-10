@@ -30,6 +30,41 @@ A built app takes the same flag: `tidelog-cadence --profile <dir>`. Without it, 
 system data directory (`~/Library/Application Support/app.tidelog.cadence` on macOS,
 `$XDG_DATA_HOME/app.tidelog.cadence` on Linux).
 
+## Routines and the MCP server
+
+Routines travel as open `tidelog-routine` files (`docs/formats/tidelog-routine-v1.md`). The
+Templates screen imports one, with a preview first, and exports the whole week.
+
+The app also ships `cadence-mcp`, a Model Context Protocol server that speaks over stdio and opens
+no network port. It offers four tools: `list_routines`, `create_routine`, `import_routine` and
+`export_routine`. When the app is running on the same profile, the server hands every change to the
+app, which checks it and saves it; otherwise the server checks it and writes the template itself,
+atomically and under a lock. An invalid routine never changes the template.
+
+The binary sits next to the app: `/Applications/Tidelog Cadence.app/Contents/MacOS/cadence-mcp` on
+macOS, or `target/release/cadence-mcp` after `cargo build --release -p cadence-mcp`. It takes the
+same `--profile <dir>` flag as the app and uses the same default.
+
+Claude Code:
+
+```sh
+claude mcp add cadence -- "/Applications/Tidelog Cadence.app/Contents/MacOS/cadence-mcp"
+claude mcp add cadence-dev -- /path/to/cadence-mcp --profile ~/cadence-dev-profile
+```
+
+Other clients that read an `mcpServers` JSON file (Claude Desktop, Cursor and similar):
+
+```json
+{
+  "mcpServers": {
+    "cadence": {
+      "command": "/Applications/Tidelog Cadence.app/Contents/MacOS/cadence-mcp",
+      "args": []
+    }
+  }
+}
+```
+
 ## License
 
 The code is under the Mozilla Public License 2.0 (`LICENSE`). The name, the icon and the mascots are

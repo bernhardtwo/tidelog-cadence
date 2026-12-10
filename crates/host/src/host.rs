@@ -11,7 +11,7 @@ use crate::gate::{GatePoisoned, ModuleGate};
 use crate::http::{HttpError, ScopedHttp};
 use crate::loopback::{LoopbackError, OAuthRedirect};
 use crate::opener::{HostBackends, OpenError, Opener};
-use crate::profile::Profile;
+use crate::profile::{Profile, ProfileStores as _};
 use crate::secrets::{SecretError, SecretStore};
 use crate::sidecar::{Sidecar, SidecarError, SidecarLauncher};
 use crate::store::{ModuleStore, StoreError};

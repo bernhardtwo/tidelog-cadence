@@ -10,6 +10,7 @@ use crate::document::{self, DocumentError};
 use crate::time::{MINUTES_PER_DAY, Minutes, format_time_of_day};
 
 pub const TEMPLATE_VERSION: u32 = 1;
+pub const DEFAULT_TEMPLATE: &str = include_str!("../resources/default_template.json");
 
 const WEEKDAY_KEYS: [&str; 7] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const WORKDAYS: usize = 5;

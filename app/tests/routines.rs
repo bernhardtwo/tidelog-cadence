@@ -183,3 +183,44 @@ fn cancel_forgets_the_file_waiting_for_confirmation() {
     assert!(invoke(&window, "routine_import_confirm", json!({})).is_err());
     assert_eq!(template_bytes(profile.path()), None);
 }
+
+#[test]
+fn a_routine_file_from_the_mcp_server_is_applied_by_the_running_app() {
+    use cadence_profile::{Problem, Reply};
+    use tidelog_cadence_lib::routines::remote_import;
+    let profile = tempfile::tempdir().unwrap();
+    let fakes = Fakes::default();
+    let app = app_with(profile.path(), &fakes);
+    let window = window(&app);
+
+    let reply = remote_import(app.handle(), &routine_file(&sunday()));
+    assert_eq!(
+        reply,
+        Reply::Imported {
+            days: vec!["sat".to_owned(), "sun".to_owned()]
+        }
+    );
+    let template = invoke(&window, "template_get", json!({})).unwrap();
+    assert_eq!(template["days"]["sat"]["routine"]["id"], json!("sunday"));
+    let before = template_bytes(profile.path()).unwrap();
+
+    let bad = routine_file(
+        &json!([{"id": "x", "name": "X", "days": ["mon"], "blocks": [
+            {"name": "Desk", "category": "work", "placement": "soft", "minutes": 30}
+        ]}]),
+    );
+    assert_eq!(
+        remote_import(app.handle(), &bad),
+        Reply::Rejected {
+            issues: vec![Problem {
+                location: "routines[0].blocks[0]".to_owned(),
+                message: "soft blocks need a start time".to_owned()
+            }]
+        }
+    );
+    assert!(matches!(
+        remote_import(app.handle(), "{"),
+        Reply::Failed { .. }
+    ));
+    assert_eq!(template_bytes(profile.path()).unwrap(), before);
+}

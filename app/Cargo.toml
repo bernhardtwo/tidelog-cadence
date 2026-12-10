@@ -14,6 +14,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 cadence-core.workspace = true
 cadence-day.workspace = true
 cadence-host.workspace = true
+cadence-profile.workspace = true
 cadence-manifest.workspace = true
 serde.workspace = true
 serde_json.workspace = true

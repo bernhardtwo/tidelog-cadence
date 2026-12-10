@@ -10,7 +10,7 @@ use cadence_core::template_json::{TemplateDocument, parse_template};
 use cadence_core::time::{Minutes, time_of_day};
 use serde_json::{Value, json};
 
-const DEFAULT_TEMPLATE: &str = include_str!("fixtures/default_template.json");
+const DEFAULT_TEMPLATE: &str = cadence_core::template_json::DEFAULT_TEMPLATE;
 const FORMAT_DOC: &str = include_str!("../../../docs/formats/tidelog-routine-v1.md");
 
 fn template() -> TemplateDocument {

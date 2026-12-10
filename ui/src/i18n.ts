@@ -71,6 +71,7 @@ const en = {
   moveUp: "Move up",
   moveDown: "Move down",
   save: "Save",
+  templateChangedOutside: "The template changed outside this screen. Revert to see it.",
   saved: "Saved",
   importRoutine: "Import routine",
   exportRoutines: "Export routines",
@@ -206,6 +207,8 @@ const es: Record<MessageKey, string> = {
   moveUp: "Subir",
   moveDown: "Bajar",
   save: "Guardar",
+  templateChangedOutside:
+    "La plantilla cambió fuera de esta pantalla. Deshaz los cambios para verla.",
   saved: "Guardado",
   importRoutine: "Importar rutina",
   exportRoutines: "Exportar rutinas",

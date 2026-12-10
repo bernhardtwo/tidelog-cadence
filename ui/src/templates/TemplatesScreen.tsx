@@ -156,6 +156,12 @@ export function TemplatesScreen({ locale, saved, onSave, transfer }: TemplatesSc
   const t = (key: MessageKey, values?: Record<string, string | number>) =>
     translate(locale, key, values);
   const [draft, setDraft] = useState(saved);
+  const [base, setBase] = useState(saved);
+  if (saved !== base && (draft === base || draft === saved)) {
+    setBase(saved);
+    setDraft(saved);
+  }
+  const stale = saved !== base;
   const [weekday, setWeekday] = useState<Weekday>("mon");
   const [selected, setSelected] = useState<number | null>(0);
   const [issues, setIssues] = useState<readonly TemplateIssue[] | null>(null);
@@ -163,7 +169,7 @@ export function TemplatesScreen({ locale, saved, onSave, transfer }: TemplatesSc
   const block = selected === null ? undefined : day?.blocks[selected];
   const activityOf = (id: string) => draft.activities.find((activity) => activity.id === id);
   const name = (id: string) => activityOf(id)?.name ?? id;
-  const dirty = draft !== saved;
+  const dirty = draft !== base;
   const edit = (next: EditableTemplate) => {
     setDraft(next);
     setIssues(null);
@@ -198,12 +204,20 @@ export function TemplatesScreen({ locale, saved, onSave, transfer }: TemplatesSc
           ) : (
             <Label tone="alert">{t("templateProblems", { count: issues.length })}</Label>
           )}
-          <Button kind="outline" disabled={!dirty} onClick={() => edit(saved)}>
+          {stale ? <Label tone="alert">{t("templateChangedOutside")}</Label> : null}
+          <Button
+            kind="outline"
+            disabled={!dirty}
+            onClick={() => {
+              setBase(saved);
+              edit(saved);
+            }}
+          >
             {t("revert")}
           </Button>
           <Button
             kind="primary"
-            disabled={!dirty}
+            disabled={!dirty || stale}
             onClick={() => void onSave(draft).then(setIssues)}
           >
             {t("save")}

@@ -1,0 +1,22 @@
+[package]
+name = "cadence-profile"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "cadence_profile"
+
+[dependencies]
+dirs = "6.0.0"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

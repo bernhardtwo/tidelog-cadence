@@ -14,7 +14,7 @@ use cadence_core::template_json::{
 };
 use cadence_core::time::{Minutes, Weekday, time_of_day};
 
-const DEFAULT_TEMPLATE: &str = include_str!("fixtures/default_template.json");
+const DEFAULT_TEMPLATE: &str = cadence_core::template_json::DEFAULT_TEMPLATE;
 
 const WEEKDAYS: [Weekday; 5] = [
     Weekday::Monday,

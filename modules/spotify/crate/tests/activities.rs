@@ -5,7 +5,7 @@
     reason = "test helpers fail loudly"
 )]
 
-use cadence_host::{BlockEvent, CoreEvent, Phase, PomodoroEvent, Profile};
+use cadence_host::{BlockEvent, CoreEvent, Phase, PomodoroEvent, Profile, ProfileStores as _};
 use cadence_module_spotify::{Activities, ActivityPlaylist, SpotifyError, autoplay_uri};
 
 fn activities() -> (tempfile::TempDir, Activities) {

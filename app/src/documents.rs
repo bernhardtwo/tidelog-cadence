@@ -3,14 +3,14 @@ use cadence_core::block::{DayTemplate, WeekTemplate};
 use cadence_core::document::DocumentError;
 use cadence_core::settings_json::{AppSettings, parse_settings, serialize_settings};
 use cadence_core::template_json::{
-    TemplateDocument, TemplateError, parse_template, serialize_template, validate,
+    DEFAULT_TEMPLATE, TemplateDocument, TemplateError, parse_template, serialize_template, validate,
 };
-use cadence_host::{ModuleStore, Profile, StoreError};
+use cadence_host::{ModuleStore, Profile, ProfileError, ProfileStores as _, StoreError};
 use serde::{Deserialize, Serialize};
 
 const SETTINGS_FILE: &str = "settings.json";
 const TEMPLATE_FILE: &str = "template.json";
-const DEFAULT_TEMPLATE: &str = include_str!("../resources/default_template.json");
+const TEMPLATE_LOCK: &str = "template";
 
 #[derive(Debug, thiserror::Error)]
 pub enum DocumentsError {
@@ -22,6 +22,8 @@ pub enum DocumentsError {
     Template(#[from] TemplateError),
     #[error("{0} is not UTF-8")]
     Encoding(&'static str),
+    #[error(transparent)]
+    Lock(#[from] ProfileError),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -96,6 +98,7 @@ pub struct TemplateIssue {
 }
 
 pub struct Documents {
+    profile: Profile,
     store: ModuleStore,
 }
 
@@ -107,6 +110,7 @@ impl Documents {
     #[must_use]
     pub fn new(profile: &Profile) -> Self {
         Self {
+            profile: profile.clone(),
             store: profile.core_store(),
         }
     }
@@ -144,6 +148,31 @@ impl Documents {
         &self,
         document: &TemplateDocument,
     ) -> Result<Vec<TemplateIssue>, DocumentsError> {
+        let _lock = self.profile.lock(TEMPLATE_LOCK)?;
+        self.write_valid(document)
+    }
+
+    pub fn update_template<E>(
+        &self,
+        change: impl FnOnce(&TemplateDocument) -> Result<TemplateDocument, E>,
+    ) -> Result<Result<TemplateDocument, Updated<E>>, DocumentsError> {
+        let _lock = self.profile.lock(TEMPLATE_LOCK)?;
+        let changed = match change(&self.template()?) {
+            Ok(changed) => changed,
+            Err(error) => return Ok(Err(Updated::Refused(error))),
+        };
+        let issues = self.write_valid(&changed)?;
+        Ok(if issues.is_empty() {
+            Ok(changed)
+        } else {
+            Err(Updated::Invalid(issues))
+        })
+    }
+
+    fn write_valid(
+        &self,
+        document: &TemplateDocument,
+    ) -> Result<Vec<TemplateIssue>, DocumentsError> {
         let issues: Vec<TemplateIssue> = validate(document)
             .into_iter()
             .map(|issue| TemplateIssue {
@@ -157,4 +186,10 @@ impl Documents {
         }
         Ok(issues)
     }
+}
+
+#[derive(Debug)]
+pub enum Updated<E> {
+    Refused(E),
+    Invalid(Vec<TemplateIssue>),
 }

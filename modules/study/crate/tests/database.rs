@@ -5,7 +5,7 @@
     reason = "test helpers fail loudly"
 )]
 
-use cadence_host::Profile;
+use cadence_host::{Profile, ProfileStores as _};
 use cadence_module_study::database::{Database, DatabaseError, SCHEMA_VERSION};
 
 const CARD: &str = "INSERT INTO cards (id, deck, kind, front, back, created_at, updated_at) \

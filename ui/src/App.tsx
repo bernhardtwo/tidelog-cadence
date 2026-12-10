@@ -1,3 +1,4 @@
+import { listen } from "@tauri-apps/api/event";
 import type { Locale } from "@tidelog-cadence/module-api";
 import { formatDuration } from "@tidelog-cadence/ui-kit";
 import { useCallback, useEffect, useState } from "react";
@@ -38,6 +39,14 @@ export function App() {
   const [modules, setModules] = useState<readonly ModuleInfo[]>([]);
   const [template, setTemplate] = useState<EditableTemplate | null>(null);
   const [templateRevision, setTemplateRevision] = useState(0);
+  useEffect(() => {
+    const stop = listen("template-changed", () => {
+      void getTemplate().then(setTemplate);
+    });
+    return () => {
+      void stop.then((unlisten) => unlisten());
+    };
+  }, []);
   const [launchAtLogin, setLaunchAtLogin] = useState(false);
   const [summoned, setSummoned] = useState(0);
   useEffect(() => {

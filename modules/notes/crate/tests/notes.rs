@@ -5,7 +5,7 @@
     reason = "test helpers fail loudly"
 )]
 
-use cadence_host::Profile;
+use cadence_host::{Profile, ProfileStores as _};
 use cadence_module_notes::{Notebook, NotesError};
 
 fn notebook() -> (tempfile::TempDir, Notebook) {

@@ -35,6 +35,8 @@ export async function mockBackend(page: Page, scenario: Scenario): Promise<void>
       routine_import_confirm: () => [],
       routine_import_cancel: () => null,
       routine_export: () => "routines.tidelog-routine.json",
+      "plugin:event|listen": () => 1,
+      "plugin:event|unlisten": () => null,
       autostart_get: () => false,
       autostart_set: () => null,
     };

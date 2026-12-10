@@ -5,7 +5,7 @@
     reason = "test helpers fail loudly"
 )]
 
-use cadence_host::{ModuleStore, Profile};
+use cadence_host::{ModuleStore, Profile, ProfileStores as _};
 use cadence_module_study::card::CardKind;
 use cadence_module_study::deck_files::{DeckFiles, DeckFilesError, DeckText, deck_file_name};
 

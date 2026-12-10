@@ -9,16 +9,18 @@ use cadence_core::routine::{
     serialize_routines,
 };
 use cadence_core::template_json::TemplateDocument;
+use cadence_profile::{Problem, Reply};
 use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, Emitter as _, Manager as _, Runtime, State};
 
 use crate::day::Day as DayState;
-use crate::documents::{Documents, TemplateIssue};
+use crate::documents::{Documents, TemplateIssue, Updated};
 use crate::error::AppError;
 use crate::platform::Platform;
 
 pub const MAX_ROUTINE_FILE_BYTES: u64 = 1024 * 1024;
 pub const SUGGESTED_FILE_NAME: &str = "routines.tidelog-routine.json";
+pub const TEMPLATE_CHANGED: &str = "template-changed";
 
 #[derive(Debug, thiserror::Error)]
 pub enum RoutineFileError {
@@ -173,8 +175,31 @@ pub async fn routine_import_pick(
     Ok(Some(shown))
 }
 
+pub enum Applied {
+    Done,
+    Rejected(Vec<TemplateIssue>),
+}
+
+pub fn apply_import(
+    documents: &Documents,
+    day: &DayState,
+    file: &RoutineFile,
+) -> Result<Applied, AppError> {
+    match documents.update_template(|template| import_routines(template, file))? {
+        Ok(imported) => {
+            day.with(|controller| controller.set_document(Some(imported), None));
+            Ok(Applied::Done)
+        }
+        Err(Updated::Invalid(issues)) => Ok(Applied::Rejected(issues)),
+        Err(Updated::Refused(error)) => Ok(Applied::Rejected(
+            issues_of(error).map_err(RoutineFileError::from)?,
+        )),
+    }
+}
+
 #[tauri::command]
-pub fn routine_import_confirm(
+pub fn routine_import_confirm<R: Runtime>(
+    app: AppHandle<R>,
     documents: State<'_, Documents>,
     day: State<'_, DayState>,
     pending: State<'_, PendingImport>,
@@ -182,19 +207,50 @@ pub fn routine_import_confirm(
     let Some(file) = pending.replace(None) else {
         return Err(RoutineFileError::NothingPending.into());
     };
-    let imported = match import_routines(&documents.template()?, &file) {
-        Ok(imported) => imported,
-        Err(error) => {
-            let issues = issues_of(error).map_err(RoutineFileError::from)?;
-            pending.replace(Some(file));
-            return Ok(issues);
+    match apply_import(&documents, &day, &file)? {
+        Applied::Done => {
+            let _ = app.emit(TEMPLATE_CHANGED, ());
+            Ok(Vec::new())
         }
-    };
-    let issues = documents.save_document(&imported)?;
-    if issues.is_empty() {
-        day.with(|controller| controller.set_document(Some(imported), None));
+        Applied::Rejected(issues) => {
+            pending.replace(Some(file));
+            Ok(issues)
+        }
     }
-    Ok(issues)
+}
+
+pub fn remote_import<R: Runtime>(app: &AppHandle<R>, text: &str) -> Reply {
+    let failed = |message: String| Reply::Failed { message };
+    let file = match parse_routines(text) {
+        Ok(file) => file,
+        Err(error) => return failed(error.to_string()),
+    };
+    let documents = app.state::<Documents>();
+    let day = app.state::<DayState>();
+    match apply_import(&documents, &day, &file) {
+        Ok(Applied::Done) => {
+            let _ = app.emit(TEMPLATE_CHANGED, ());
+            let mut days: Vec<Day> = file
+                .routines
+                .iter()
+                .flat_map(|routine| routine.days.iter().copied())
+                .collect();
+            days.sort_unstable();
+            Reply::Imported {
+                days: days.iter().map(|day| day.key().to_owned()).collect(),
+            }
+        }
+        Ok(Applied::Rejected(issues)) => Reply::Rejected {
+            issues: issues
+                .into_iter()
+                .map(|issue| Problem {
+                    location: issue.location,
+                    message: issue.message,
+                })
+                .collect(),
+        },
+        Err(error) => failed(error.to_string()),
+    }
 }
 
 #[tauri::command]
