@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-pomodoro-log"
+description = "Enables the pomodoro_log command without any pre-configured scope."
+commands.allow = ["pomodoro_log"]
+
+[[permission]]
+identifier = "deny-pomodoro-log"
+description = "Denies the pomodoro_log command without any pre-configured scope."
+commands.deny = ["pomodoro_log"]

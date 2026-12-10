@@ -1,0 +1,33 @@
+[package]
+name = "tidelog-cadence"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "tidelog_cadence_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+cadence-host.workspace = true
+cadence-manifest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+thiserror.workspace = true
+# xtask:modules:begin
+cadence-module-example = { path = "../modules/example/crate" }
+# xtask:modules:end
+
+[build-dependencies]
+cadence-manifest.workspace = true
+tauri-build.workspace = true
+
+[dev-dependencies]
+tauri = { workspace = true, features = ["test"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

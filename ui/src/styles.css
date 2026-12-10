@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@import "@tidelog-cadence/tokens/tokens.css";
+@import "@tidelog-cadence/tokens/theme.css";
+
+@source "../../packages/ui/src";
+@source "../../modules";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tc-bg);
+  color: var(--tc-text);
+  font-family: var(--tc-font-body);
+  font-size: var(--tc-type-body);
+  line-height: var(--tc-leading-body);
+  -webkit-font-smoothing: antialiased;
+}

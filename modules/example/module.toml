@@ -1,0 +1,21 @@
+id = "example"
+title = "Example"
+version = "0.1.0"
+author = "Tidelog Cadence contributors"
+license = "MPL-2.0"
+crate = "cadence-module-example"
+route = "/example"
+platforms = ["macos", "linux"]
+commands = ["greet", "pomodoro_log"]
+
+[[settings]]
+key = "greeting"
+label = "Greeting"
+kind = "text"
+default = "Hello"
+
+[[settings]]
+key = "shout"
+label = "Shout"
+kind = "toggle"
+default = false

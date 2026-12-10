@@ -36,6 +36,7 @@ multiple-versions = "allow"
 wildcards = "deny"
 allow-wildcard-paths = true
 deny = [
+  { crate = "reqwest", wrappers = ["cadence-host"], reason = "modules reach the network only through cadence_host::ScopedHttp" },
   { crate = "openssl-sys", reason = "TLS goes through rustls" },
   { crate = "native-tls", reason = "TLS goes through rustls" },
   { crate = "tauri-plugin-shell", reason = "no shell" },

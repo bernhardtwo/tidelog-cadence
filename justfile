@@ -12,15 +12,21 @@ fmt:
     cargo fmt --all
     pnpm exec biome format --write
 
-lint:
+lint: ui-build
     cargo fmt --all --check
     cargo clippy --workspace --all-targets -- -D warnings
     cargo xtask check-text
+    cargo xtask check-modules
+    cargo xtask check-permissions
+    cargo xtask check-deps
     pnpm exec biome check
     pnpm --filter @tidelog-cadence/tokens lint-tokens
     pnpm typecheck
 
-test:
+ui-build:
+    pnpm --filter @tidelog-cadence/app build
+
+test: ui-build
     cargo test --workspace
     pnpm test
 
