@@ -20,6 +20,7 @@ export interface Scenario {
 export async function mockBackend(page: Page, scenario: Scenario): Promise<void> {
   await page.addInitScript((data: Scenario) => {
     const state = { ...data };
+    const listeners = new Map<string, number>();
     const replies: Record<string, (args: Record<string, unknown>) => unknown> = {
       day_view: () => state.day,
       day_act: () => state.day,
@@ -35,7 +36,11 @@ export async function mockBackend(page: Page, scenario: Scenario): Promise<void>
       routine_import_confirm: () => [],
       routine_import_cancel: () => null,
       routine_export: () => "routines.tidelog-routine.json",
-      "plugin:event|listen": () => 1,
+      "plugin:event|listen": (args) => {
+        const handler = args["handler"] as number;
+        listeners.set(args["event"] as string, handler);
+        return handler;
+      },
       "plugin:event|unlisten": () => null,
       autostart_get: () => false,
       autostart_set: () => null,
@@ -54,6 +59,18 @@ export async function mockBackend(page: Page, scenario: Scenario): Promise<void>
         });
       }, 50);
     };
+    Object.defineProperty(window, "__CADENCE_MOCK__", {
+      value: {
+        changeTemplateOutside: () => {
+          const days = state.template.days;
+          state.template = { ...state.template, days: { ...days, sun: days.mon } };
+          const handler = listeners.get("template-changed");
+          if (handler !== undefined) {
+            callbacks.get(handler)?.({ event: "template-changed", id: handler, payload: null });
+          }
+        },
+      },
+    });
     Object.defineProperty(window, "__TAURI_INTERNALS__", {
       value: {
         invoke: (command: string, args: Record<string, unknown>) => {
