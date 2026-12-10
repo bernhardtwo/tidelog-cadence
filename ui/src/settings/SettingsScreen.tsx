@@ -13,6 +13,8 @@ export interface SettingsScreenProps {
   readonly settings: AppSettings;
   readonly info: AppInfo;
   readonly modules: readonly ModuleInfo[];
+  readonly launchAtLogin: boolean;
+  readonly onLaunchAtLogin: (enabled: boolean) => void;
   readonly onChange: (settings: AppSettings) => void;
   readonly onToggleModule: (id: string, enabled: boolean) => void;
   readonly onModuleSetting: (id: string, key: string, value: SettingValue) => void;
@@ -33,6 +35,8 @@ export function SettingsScreen({
   settings,
   info,
   modules,
+  launchAtLogin,
+  onLaunchAtLogin,
   onChange,
   onToggleModule,
   onModuleSetting,
@@ -97,6 +101,11 @@ export function SettingsScreen({
           label={t("startMinimized")}
           checked={settings.startMinimized}
           onChange={(startMinimized) => set({ startMinimized })}
+        />
+        <ToggleField
+          label={t("launchAtLogin")}
+          checked={launchAtLogin}
+          onChange={onLaunchAtLogin}
         />
       </Card>
       <Card title={t("alarms")}>

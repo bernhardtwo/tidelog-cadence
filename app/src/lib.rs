@@ -6,8 +6,9 @@ mod error;
 mod modules;
 pub mod platform;
 mod platform_commands;
+pub mod tray;
 
-use cadence_host::{ModuleHost, Profile};
+use cadence_host::{Instance, ModuleHost, Profile};
 use cadence_manifest::ModuleManifest;
 use documents::Documents;
 use platform::Platform;
@@ -68,10 +69,29 @@ pub fn builder<R: Runtime>(
 
 pub fn run() -> Result<(), AppError> {
     let profile = Profile::from_args(std::env::args(), Profile::default_root)?;
+    let Instance::Primary(mut instance) = Instance::acquire(&profile)? else {
+        return Ok(());
+    };
+    let start_hidden = Documents::new(&profile)
+        .settings()
+        .is_ok_and(|settings| settings.start_minimized);
     let base = tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_autostart::Builder::new().build());
-    builder(base, profile, platform::system)?
-        .run(tauri::generate_context!())
-        .map_err(AppError::from)
+        .plugin(tauri_plugin_autostart::Builder::new().build())
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        });
+    let app = builder(base, profile, platform::system)?.build(tauri::generate_context!())?;
+    let handle = app.handle().clone();
+    tray::install(&handle)?;
+    instance.on_wake(move || tray::show_main(&handle));
+    if !start_hidden {
+        tray::show_main(app.handle());
+    }
+    app.run(|_, _| {});
+    drop(instance);
+    Ok(())
 }

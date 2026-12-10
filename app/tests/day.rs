@@ -147,3 +147,25 @@ fn day_events_become_bus_events_and_notifications() {
         ]
     );
 }
+
+#[test]
+fn the_tray_tooltip_names_the_running_block_and_its_time_left() {
+    use cadence_day::CurrentView;
+    use tidelog_cadence_lib::tray::tooltip;
+    let mut current = CurrentView {
+        index: 0,
+        name: "Work".into(),
+        start: 510,
+        end: 900,
+        running: true,
+        paused: false,
+        remaining_seconds: 754,
+        pomodoro: None,
+    };
+    assert_eq!(tooltip(None), "Cadence");
+    assert_eq!(tooltip(Some(&current)), "Cadence: Work, 12:34 left");
+    current.paused = true;
+    assert_eq!(tooltip(Some(&current)), "Cadence: Work, paused");
+    current.running = false;
+    assert_eq!(tooltip(Some(&current)), "Cadence: Work at 08:30");
+}

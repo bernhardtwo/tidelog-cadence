@@ -6,6 +6,7 @@ import { PromptOverlay } from "./day/PromptOverlay.tsx";
 import { TodayScreen } from "./day/TodayScreen.tsx";
 import { useDay } from "./day/useDay.ts";
 import { resolveLocale, translate } from "./i18n.ts";
+import { getAutostart, setAutostart } from "./settings/backend.ts";
 import { SettingsScreen } from "./settings/SettingsScreen.tsx";
 import { useSettings } from "./settings/useSettings.ts";
 import {
@@ -28,11 +29,17 @@ export function App() {
   const [settings, info, updateSettings] = useSettings();
   const [modules, setModules] = useState<readonly ModuleInfo[]>([]);
   const [template, setTemplate] = useState<EditableTemplate | null>(null);
+  const [launchAtLogin, setLaunchAtLogin] = useState(false);
   const locale: Locale = resolveLocale(settings?.language ?? "system", navigator.languages);
   const refreshModules = useCallback(() => {
     void listModules().then(setModules);
   }, []);
   useEffect(refreshModules, [refreshModules]);
+  useEffect(() => {
+    void getAutostart().then(setLaunchAtLogin);
+  }, []);
+  const changeLaunchAtLogin = (enabled: boolean) =>
+    void setAutostart(enabled).then(() => setLaunchAtLogin(enabled));
   useEffect(() => {
     if (route.kind === "templates") {
       void getTemplate().then(setTemplate);
@@ -85,6 +92,8 @@ export function App() {
               settings={settings}
               info={info}
               modules={modules}
+              launchAtLogin={launchAtLogin}
+              onLaunchAtLogin={changeLaunchAtLogin}
               onChange={updateSettings}
               onToggleModule={toggleModule}
               onModuleSetting={moduleSetting}

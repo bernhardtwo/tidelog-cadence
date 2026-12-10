@@ -187,6 +187,7 @@ pub fn start_ticker<R: Runtime>(app: &AppHandle<R>) {
             let day = app.state::<Day>();
             let events = day.with(DayController::tick);
             day.dispatch(&app, events);
+            crate::tray::refresh(&app);
         }
     });
 }

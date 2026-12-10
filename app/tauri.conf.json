@@ -20,6 +20,7 @@
         "minWidth": 1040,
         "minHeight": 720,
         "incognito": true,
+        "visible": false,
         "backgroundColor": "#0B0B0B"
       }
     ],

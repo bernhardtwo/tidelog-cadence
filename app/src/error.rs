@@ -1,4 +1,4 @@
-use cadence_host::{HostError, ProfileError};
+use cadence_host::{HostError, InstanceError, ProfileError};
 use cadence_manifest::ManifestError;
 
 use crate::documents::DocumentsError;
@@ -13,6 +13,8 @@ pub enum AppError {
     Host(#[from] HostError),
     #[error(transparent)]
     Profile(#[from] ProfileError),
+    #[error(transparent)]
+    Instance(#[from] InstanceError),
     #[error(transparent)]
     Tauri(#[from] tauri::Error),
     #[error(transparent)]

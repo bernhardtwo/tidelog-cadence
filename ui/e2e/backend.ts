@@ -26,6 +26,8 @@ export async function mockBackend(page: Page, scenario: Scenario): Promise<void>
       set_module_setting: () => null,
       template_get: () => state.template,
       template_save: () => [],
+      autostart_get: () => false,
+      autostart_set: () => null,
     };
     Object.defineProperty(window, "__TAURI_INTERNALS__", {
       value: {
