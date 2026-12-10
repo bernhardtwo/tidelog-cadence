@@ -44,7 +44,7 @@ jobs:
           cache: pnpm
 
       - name: Tools
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
           tool: just,cargo-deny,cargo-audit
 
