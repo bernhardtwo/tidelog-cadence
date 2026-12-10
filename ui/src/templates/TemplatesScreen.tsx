@@ -162,6 +162,7 @@ export function TemplatesScreen({ locale, saved, onSave, transfer }: TemplatesSc
     setDraft(saved);
   }
   const stale = saved !== base;
+  const [confirming, setConfirming] = useState(false);
   const [weekday, setWeekday] = useState<Weekday>("mon");
   const [selected, setSelected] = useState<number | null>(0);
   const [issues, setIssues] = useState<readonly TemplateIssue[] | null>(null);
@@ -173,6 +174,15 @@ export function TemplatesScreen({ locale, saved, onSave, transfer }: TemplatesSc
   const edit = (next: EditableTemplate) => {
     setDraft(next);
     setIssues(null);
+  };
+  const save = () => {
+    setConfirming(false);
+    void onSave(draft).then(setIssues);
+  };
+  const loadNew = () => {
+    setConfirming(false);
+    setBase(saved);
+    edit(saved);
   };
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -204,12 +214,12 @@ export function TemplatesScreen({ locale, saved, onSave, transfer }: TemplatesSc
           ) : (
             <Label tone="alert">{t("templateProblems", { count: issues.length })}</Label>
           )}
-          {stale ? <Label tone="alert">{t("templateChangedOutside")}</Label> : null}
           <Button
             kind="outline"
             disabled={!dirty}
             onClick={() => {
               setBase(saved);
+              setConfirming(false);
               edit(saved);
             }}
           >
@@ -217,13 +227,40 @@ export function TemplatesScreen({ locale, saved, onSave, transfer }: TemplatesSc
           </Button>
           <Button
             kind="primary"
-            disabled={!dirty || stale}
-            onClick={() => void onSave(draft).then(setIssues)}
+            disabled={!dirty}
+            onClick={() => (stale ? setConfirming(true) : save())}
           >
             {t("save")}
           </Button>
         </span>
       </div>
+      {stale ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 rounded-base border-2 border-alert px-4 py-3"
+        >
+          <Label tone="alert">
+            {t(confirming ? "templateOverwriteConfirm" : "templateChangedOutside")}
+          </Label>
+          <span className="ml-auto flex gap-3">
+            {confirming ? (
+              <>
+                <Button kind="primary" onClick={save}>
+                  {t("templateOverwrite")}
+                </Button>
+                <Button onClick={() => setConfirming(false)}>{t("importCancel")}</Button>
+              </>
+            ) : (
+              <>
+                <Button onClick={loadNew}>{t("templateLoadNew")}</Button>
+                <Button kind="outline" onClick={() => setConfirming(true)}>
+                  {t("templateSaveMine")}
+                </Button>
+              </>
+            )}
+          </span>
+        </div>
+      ) : null}
       {transfer === undefined ? null : (
         <RoutineTransfer
           locale={locale}

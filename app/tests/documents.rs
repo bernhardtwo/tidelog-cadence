@@ -77,3 +77,32 @@ fn a_template_with_problems_is_not_saved() {
     );
     assert!(!dir.path().join("core/template.json").exists());
 }
+
+#[test]
+fn saving_the_template_waits_for_the_template_lock() {
+    let dir = tempfile::tempdir().unwrap();
+    let profile = Profile::new(dir.path());
+    let documents = Documents::new(&profile);
+    let editable = EditableTemplate::from(documents.template().unwrap());
+    let held = profile.lock("template").unwrap();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let writer = std::thread::spawn(move || {
+        let issues = documents.save_template(editable).unwrap();
+        sender.send(issues).unwrap();
+    });
+    assert!(
+        receiver
+            .recv_timeout(std::time::Duration::from_millis(200))
+            .is_err()
+    );
+    assert!(!dir.path().join("core/template.json").exists());
+    drop(held);
+    assert_eq!(
+        receiver
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .unwrap(),
+        Vec::new()
+    );
+    writer.join().unwrap();
+    assert!(dir.path().join("core/template.json").is_file());
+}
