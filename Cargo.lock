@@ -436,6 +436,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "cadence-module-notes"
+version = "0.1.0"
+dependencies = [
+ "cadence-host",
+ "cadence-manifest",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "cairo-rs"
 version = "0.22.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4188,6 +4202,7 @@ dependencies = [
  "cadence-host",
  "cadence-manifest",
  "cadence-module-example",
+ "cadence-module-notes",
  "serde",
  "serde_json",
  "tauri",

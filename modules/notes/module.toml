@@ -1,0 +1,10 @@
+id = "notes"
+title = "Notes"
+version = "0.1.0"
+author = "Tidelog Cadence contributors"
+license = "MPL-2.0"
+crate = "cadence-module-notes"
+route = "/notes"
+shortcut = "mod+n"
+platforms = ["macos", "linux"]
+commands = ["list_notes", "add_note", "update_note", "remove_note"]

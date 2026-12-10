@@ -4,12 +4,15 @@ import type { AppInfo, AppSettings } from "../src/settings/model.ts";
 import type { ModuleInfo } from "../src/shell/backend.ts";
 import type { EditableTemplate } from "../src/templates/model.ts";
 
+export type ModuleReplies = Record<string, unknown>;
+
 export interface Scenario {
   readonly day: DayView;
   readonly settings: AppSettings;
   readonly info: AppInfo;
   readonly modules: readonly ModuleInfo[];
   readonly template: EditableTemplate;
+  readonly moduleReplies?: ModuleReplies;
 }
 
 export async function mockBackend(page: Page, scenario: Scenario): Promise<void> {
@@ -32,6 +35,10 @@ export async function mockBackend(page: Page, scenario: Scenario): Promise<void>
     Object.defineProperty(window, "__TAURI_INTERNALS__", {
       value: {
         invoke: (command: string, args: Record<string, unknown>) => {
+          const canned = data.moduleReplies?.[command];
+          if (canned !== undefined) {
+            return Promise.resolve(canned);
+          }
           const reply = replies[command];
           return reply === undefined
             ? Promise.reject(new Error(`unmocked command ${command}`))

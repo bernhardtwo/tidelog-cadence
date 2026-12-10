@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@cadence-modules/example": "workspace:*",
+    "@cadence-modules/notes": "workspace:*",
     "@tauri-apps/api": "2.13.0",
     "@tidelog-cadence/module-api": "workspace:*",
     "@tidelog-cadence/tokens": "workspace:*",

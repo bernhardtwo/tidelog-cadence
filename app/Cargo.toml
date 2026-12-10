@@ -23,6 +23,7 @@ tauri-plugin-notification.workspace = true
 thiserror.workspace = true
 # xtask:modules:begin
 cadence-module-example = { path = "../modules/example/crate" }
+cadence-module-notes = { path = "../modules/notes/crate" }
 # xtask:modules:end
 
 [build-dependencies]
