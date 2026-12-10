@@ -8,20 +8,75 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use std::sync::{Arc, Mutex};
+
 use cadence_host::Profile;
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder};
 use tauri::webview::InvokeRequest;
 use tauri::{App, Manager, WebviewWindow, WebviewWindowBuilder};
+use tidelog_cadence_lib::platform::{LoginItem, Notifier, Platform, PlatformError};
 
 pub const LOCAL: &str = "tauri://localhost";
 
+#[derive(Default)]
+pub struct FakeLoginItem {
+    pub enabled: Mutex<bool>,
+}
+
+impl LoginItem for FakeLoginItem {
+    fn is_enabled(&self) -> Result<bool, PlatformError> {
+        Ok(*self.enabled.lock().unwrap())
+    }
+
+    fn set_enabled(&self, enabled: bool) -> Result<(), PlatformError> {
+        *self.enabled.lock().unwrap() = enabled;
+        Ok(())
+    }
+}
+
+#[derive(Default)]
+pub struct FakeNotifier {
+    pub sent: Mutex<Vec<(String, String)>>,
+}
+
+impl Notifier for FakeNotifier {
+    fn notify(&self, title: &str, body: &str) -> Result<(), PlatformError> {
+        self.sent
+            .lock()
+            .unwrap()
+            .push((title.to_owned(), body.to_owned()));
+        Ok(())
+    }
+}
+
+#[derive(Clone, Default)]
+pub struct Fakes {
+    pub login: Arc<FakeLoginItem>,
+    pub notifier: Arc<FakeNotifier>,
+}
+
+impl Fakes {
+    pub fn platform(&self) -> Platform {
+        Platform {
+            login: self.login.clone(),
+            notifier: self.notifier.clone(),
+        }
+    }
+}
+
 pub fn app(profile: &Path) -> App<MockRuntime> {
-    let mut app = tidelog_cadence_lib::builder(mock_builder(), Profile::new(profile))
-        .unwrap()
-        .build(tauri::generate_context!(test = true))
-        .unwrap();
+    app_with(profile, &Fakes::default())
+}
+
+pub fn app_with(profile: &Path, fakes: &Fakes) -> App<MockRuntime> {
+    let platform = fakes.platform();
+    let mut app =
+        tidelog_cadence_lib::builder(mock_builder(), Profile::new(profile), move |_| platform)
+            .unwrap()
+            .build(tauri::generate_context!(test = true))
+            .unwrap();
     app.run_iteration(|_, _| {});
     app
 }

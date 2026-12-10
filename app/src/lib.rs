@@ -2,11 +2,14 @@ mod core_commands;
 pub mod documents;
 mod error;
 mod modules;
+pub mod platform;
+mod platform_commands;
 
 use cadence_host::{ModuleHost, Profile};
 use cadence_manifest::ModuleManifest;
 use documents::Documents;
-use tauri::{Manager, Runtime};
+use platform::Platform;
+use tauri::{AppHandle, Manager, Runtime};
 
 pub use error::AppError;
 
@@ -27,6 +30,7 @@ pub fn manifests() -> Result<Vec<ModuleManifest>, AppError> {
 pub fn builder<R: Runtime>(
     builder: tauri::Builder<R>,
     profile: Profile,
+    platform: impl FnOnce(&AppHandle<R>) -> Platform + Send + 'static,
 ) -> Result<tauri::Builder<R>, AppError> {
     let documents = Documents::new(&profile);
     let host = ModuleHost::new(profile, manifests()?);
@@ -39,11 +43,14 @@ pub fn builder<R: Runtime>(
         core_commands::settings_save,
         core_commands::template_get,
         core_commands::template_save,
+        platform_commands::autostart_get,
+        platform_commands::autostart_set,
     ]);
     for plugin in generated::plugins::<R>(&host)? {
         builder = builder.plugin(plugin);
     }
-    Ok(builder.manage(host).manage(documents).setup(|app| {
+    Ok(builder.manage(host).manage(documents).setup(move |app| {
+        app.manage(platform(app.handle()));
         app.state::<ModuleHost>().restore(app.handle())?;
         Ok(())
     }))
@@ -51,7 +58,10 @@ pub fn builder<R: Runtime>(
 
 pub fn run() -> Result<(), AppError> {
     let profile = Profile::from_args(std::env::args(), Profile::default_root)?;
-    builder(tauri::Builder::default(), profile)?
+    let base = tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::Builder::new().build());
+    builder(base, profile, platform::system)?
         .run(tauri::generate_context!())
         .map_err(AppError::from)
 }

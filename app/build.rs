@@ -11,6 +11,8 @@ const APP_COMMANDS: &[&str] = &[
     "settings_save",
     "template_get",
     "template_save",
+    "autostart_get",
+    "autostart_set",
 ];
 
 fn main() {

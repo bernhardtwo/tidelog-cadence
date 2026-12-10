@@ -13,6 +13,8 @@
     "allow-settings-get",
     "allow-settings-save",
     "allow-template-get",
-    "allow-template-save"
+    "allow-template-save",
+    "allow-autostart-get",
+    "allow-autostart-set"
   ]
 }
