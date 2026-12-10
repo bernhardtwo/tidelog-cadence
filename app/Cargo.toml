@@ -25,6 +25,7 @@ thiserror.workspace = true
 cadence-module-example = { path = "../modules/example/crate" }
 cadence-module-french = { path = "../modules/french/crate" }
 cadence-module-notes = { path = "../modules/notes/crate" }
+cadence-module-spotify = { path = "../modules/spotify/crate" }
 cadence-module-study = { path = "../modules/study/crate" }
 # xtask:modules:end
 
@@ -33,6 +34,7 @@ cadence-manifest.workspace = true
 tauri-build.workspace = true
 
 [dev-dependencies]
+cadence-host = { workspace = true, features = ["test-support"] }
 tauri = { workspace = true, features = ["test"] }
 tempfile.workspace = true
 

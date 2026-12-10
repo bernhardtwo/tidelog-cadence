@@ -81,6 +81,92 @@ const MODULES: readonly ModuleShot[] = [
       ? { steps: [{ click: "Study all", expect: "Which port does DNS use?" }] }
       : {}),
   })),
+  ...(["player", "focus"] as const).map((view) => ({
+    name: `spotify-${view}`,
+    info: {
+      ...base,
+      id: "spotify",
+      title: "Spotify",
+      route: "/spotify",
+      shortcut: null,
+      network: ["accounts.spotify.com", "api.spotify.com"],
+    },
+    replies: {
+      "plugin:spotify|status": {
+        configured: true,
+        connection: "connected",
+        redirectUri: "http://127.0.0.1:43821/callback",
+        autoplay: true,
+      },
+      "plugin:spotify|profile": { id: "user-1", displayName: "Listener", product: "premium" },
+      "plugin:spotify|player": {
+        active: true,
+        isPlaying: true,
+        progressMs: 72_000,
+        device: {
+          id: "device-computer-1",
+          name: "This computer",
+          kind: "Computer",
+          isActive: true,
+          volumePercent: 50,
+        },
+        track: {
+          uri: "spotify:track:track-1",
+          name: "Low Tide",
+          artists: "Harbor Lights, Mira Sol",
+          albumName: "Slack Water",
+          imageUrl: "",
+          durationMs: 214_000,
+        },
+        contextUri: "spotify:playlist:p1",
+      },
+      "plugin:spotify|devices": [
+        {
+          id: "device-computer-1",
+          name: "This computer",
+          kind: "Computer",
+          isActive: true,
+          volumePercent: 50,
+        },
+        {
+          id: "device-phone-1",
+          name: "Phone",
+          kind: "Smartphone",
+          isActive: false,
+          volumePercent: 0,
+        },
+      ],
+      "plugin:spotify|playlists": {
+        items: [
+          {
+            id: "p1",
+            uri: "spotify:playlist:p1",
+            name: "Deep focus",
+            ownerName: "Listener",
+            imageUrl: "",
+          },
+          {
+            id: "p2",
+            uri: "spotify:playlist:p2",
+            name: "Morning French",
+            ownerName: "Listener",
+            imageUrl: "",
+          },
+        ],
+        total: 2,
+        offset: 0,
+        limit: 20,
+        hasNext: false,
+      },
+      "plugin:spotify|activity_playlists": [
+        { activity: "Work", uri: "spotify:playlist:p1", name: "Deep focus" },
+        { activity: "French", uri: "spotify:playlist:p2", name: "Morning French" },
+        { activity: "Reading", uri: null, name: null },
+      ],
+    },
+    heading: "Low Tide",
+    steps: view === "focus" ? [{ click: "Focus mode", expect: "Low Tide" }] : [],
+  })),
   ...(
     [
       { view: "decks", card: PHRASE, steps: [] },

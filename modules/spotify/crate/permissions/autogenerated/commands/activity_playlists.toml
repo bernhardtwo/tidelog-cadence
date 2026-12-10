@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-activity-playlists"
+description = "Enables the activity_playlists command without any pre-configured scope."
+commands.allow = ["activity_playlists"]
+
+[[permission]]
+identifier = "deny-activity-playlists"
+description = "Denies the activity_playlists command without any pre-configured scope."
+commands.deny = ["activity_playlists"]

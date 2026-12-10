@@ -55,6 +55,16 @@ Unknown keys are rejected. Ask only for what the module uses: reviewers read the
   paths, `..` and symlinks that leave the folder. `std::fs` is forbidden in module crates.
 - **Network.** Use `ModuleContext::http()`. It only speaks https to the hosts in `network`, and
   checks every redirect. `reqwest` and every other network crate are forbidden.
+- **Secrets.** Keep tokens and passwords in `ModuleContext::secrets()`, never in files. It is the
+  system keychain (macOS Keychain, the Secret Service on Linux) under the service
+  `app.tidelog.cadence` and the account `<id>/<key>`, so a module only ever sees its own entries.
+  Keys are 1 to 64 characters from `a-z`, `0-9`, `_` and `-`.
+- **Browser.** `ModuleContext::open_external(url)` opens an https URL in the system browser, only
+  when its host is in `network`.
+- **OAuth redirect.** `ModuleContext::oauth_loopback(port, path)` binds `127.0.0.1:<port>` (1024
+  or above) before the browser opens; `wait()` then returns the query of the first GET on `path`,
+  answers a short "you can close this tab" page and closes the port. Other paths get a 404. It
+  gives up after five minutes, or after `within(duration)`.
 - **Events.** Subscribe with `ModuleContext::on_event()`. The core publishes on its own typed bus;
   modules cannot publish, and they only receive what was published while they were on. Tauri's
   global `emit` and `listen` are forbidden.
@@ -67,7 +77,13 @@ Unknown keys are rejected. Ask only for what the module uses: reviewers read the
   `serde_json`, `tauri` and `thiserror`, and build with `tauri-plugin`. A module that needs more
   gets an entry in `MODULE_EXTRA_DEPENDENCIES` in `xtask/src/modules.rs`, reviewed like any code.
 - **Lints.** `modules/clippy.toml` forbids processes, `std::fs`, `std::net`, environment reads,
-  window and webview access, script injection and capability changes.
+  window and webview access, script injection, capability changes and the host's own keychain
+  and browser backends.
+- **Tests.** Add `cadence-host` with `features = ["test-support"]` to `dev-dependencies` only.
+  It brings `ScopedHttp::allowing_plain_http`, `MockServer` (a local http server with scripted
+  answers that records every request), `SecretStore::in_memory`, `HostBackends::fake`,
+  `MemorySecrets` and `RecordingOpener`. Tests never touch the real keychain, open a browser or
+  reach a real service.
 
 ## What CI checks
 

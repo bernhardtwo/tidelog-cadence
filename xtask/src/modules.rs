@@ -22,6 +22,7 @@ pub const MODULE_DEV_DEPENDENCIES: &[&str] =
     &["cadence-host", "serde_json", "tauri", "tempfile", "tokio"];
 pub const MODULE_EXTRA_DEPENDENCIES: &[(&str, &[&str])] = &[
     ("french", &["cadence-module-study"]),
+    ("spotify", &["base64", "getrandom", "sha2"]),
     ("study", &["rusqlite"]),
 ];
 

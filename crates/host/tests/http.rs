@@ -8,7 +8,7 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::thread;
 
-use cadence_host::{HttpError, HttpRequest, ScopedHttp};
+use cadence_host::{HttpError, HttpRequest, MockResponse, MockServer, ScopedHttp};
 
 fn hosts(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -106,4 +106,76 @@ async fn a_form_post_sends_headers_and_body() {
         seen.contains("grant_type=authorization_code&code=x+y"),
         "{seen}"
     );
+}
+
+#[tokio::test]
+async fn response_headers_are_readable_without_regard_to_case() {
+    let (port, server) = serve_once(
+        b"HTTP/1.1 429 Too Many Requests\r\nRetry-After: 7\r\nContent-Length: 0\r\n\r\n",
+    );
+    let http = ScopedHttp::allowing_plain_http("beta", &hosts(&["127.0.0.1"])).unwrap();
+    let response = http
+        .send(HttpRequest::get(&format!("http://127.0.0.1:{port}/")))
+        .await
+        .unwrap();
+    assert_eq!(response.status, 429);
+    assert_eq!(response.header("retry-after"), Some("7"));
+    assert_eq!(response.header("RETRY-AFTER"), Some("7"));
+    assert_eq!(response.header("x-missing"), None);
+    server.join().unwrap();
+}
+
+#[tokio::test]
+async fn the_mock_server_answers_scripted_routes_and_records_requests() {
+    let server = MockServer::start().unwrap();
+    server.on(
+        "PUT",
+        "/v1/me/player/play",
+        MockResponse::new(204, "").header("X-Seen", "yes"),
+    );
+    server.on("GET", "/v1/me", MockResponse::new(200, r#"{"id":"first"}"#));
+    server.on(
+        "GET",
+        "/v1/me",
+        MockResponse::new(200, r#"{"id":"second"}"#),
+    );
+    let http = ScopedHttp::allowing_plain_http("beta", &hosts(&["127.0.0.1"])).unwrap();
+    let play = http
+        .send(
+            HttpRequest::put(&format!("{}/v1/me/player/play?device_id=d1", server.url()))
+                .bearer("t")
+                .json(&serde_json::json!({ "context_uri": "spotify:playlist:p" }))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!((play.status, play.header("x-seen")), (204, Some("yes")));
+    let mut ids = Vec::new();
+    for _ in 0..3 {
+        let (_, text) = http
+            .get_text(&format!("{}/v1/me", server.url()))
+            .await
+            .unwrap();
+        ids.push(text);
+    }
+    assert_eq!(
+        ids,
+        vec![
+            r#"{"id":"first"}"#,
+            r#"{"id":"second"}"#,
+            r#"{"id":"second"}"#
+        ]
+    );
+    let (status, _) = http
+        .get_text(&format!("{}/unknown", server.url()))
+        .await
+        .unwrap();
+    assert_eq!(status, 404);
+    let requests = server.requests();
+    assert_eq!(requests.len(), 5);
+    assert_eq!(requests[0].method, "PUT");
+    assert_eq!(requests[0].path, "/v1/me/player/play");
+    assert_eq!(requests[0].query, "device_id=d1");
+    assert_eq!(requests[0].header("authorization"), Some("Bearer t"));
+    assert_eq!(requests[0].body, r#"{"context_uri":"spotify:playlist:p"}"#);
 }

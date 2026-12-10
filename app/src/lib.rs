@@ -8,7 +8,7 @@ pub mod platform;
 mod platform_commands;
 pub mod tray;
 
-use cadence_host::{Instance, ModuleHost, Profile};
+use cadence_host::{HostBackends, Instance, ModuleHost, Profile};
 use cadence_manifest::ModuleManifest;
 use documents::Documents;
 use platform::Platform;
@@ -34,10 +34,11 @@ pub fn builder<R: Runtime>(
     builder: tauri::Builder<R>,
     profile: Profile,
     platform: impl FnOnce(&AppHandle<R>) -> Platform + Send + 'static,
+    backends: HostBackends,
 ) -> Result<tauri::Builder<R>, AppError> {
     let documents = Documents::new(&profile);
     let day = day::Day::new(&profile, &documents);
-    let host = ModuleHost::new(profile, manifests()?);
+    let host = ModuleHost::new(profile, manifests()?, backends);
     let mut builder = builder.invoke_handler(tauri::generate_handler![
         modules::list_modules,
         modules::set_module_enabled,
@@ -84,7 +85,8 @@ pub fn run() -> Result<(), AppError> {
                 let _ = window.hide();
             }
         });
-    let app = builder(base, profile, platform::system)?.build(tauri::generate_context!())?;
+    let app = builder(base, profile, platform::system, HostBackends::system())?
+        .build(tauri::generate_context!())?;
     let handle = app.handle().clone();
     tray::install(&handle)?;
     instance.on_wake(move || tray::show_main(&handle));

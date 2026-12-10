@@ -1,0 +1,40 @@
+id = "spotify"
+title = "Spotify"
+version = "0.1.0"
+author = "Tidelog Cadence contributors"
+license = "MPL-2.0"
+crate = "cadence-module-spotify"
+route = "/spotify"
+platforms = ["macos", "linux"]
+commands = [
+  "status",
+  "connect",
+  "disconnect",
+  "profile",
+  "player",
+  "devices",
+  "play",
+  "pause",
+  "next",
+  "previous",
+  "play_here",
+  "play_playlist",
+  "playlists",
+  "activity_playlists",
+  "set_activity_playlist",
+  "clear_activity_playlist",
+]
+network = ["accounts.spotify.com", "api.spotify.com"]
+permissions = []
+
+[[settings]]
+key = "client_id"
+label = "Client ID of your Spotify app"
+kind = "text"
+default = ""
+
+[[settings]]
+key = "autoplay"
+label = "Start the activity's playlist when its block starts"
+kind = "toggle"
+default = false

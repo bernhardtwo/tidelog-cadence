@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use cadence_host::{HostError, ModuleHost, Profile};
+use cadence_host::{HostBackends, HostError, ModuleHost, Profile};
 use cadence_manifest::{ModuleManifest, SettingValue, parse};
 
 fn manifest(id: &str) -> ModuleManifest {
@@ -35,7 +35,11 @@ default = 2
 }
 
 fn host(dir: &Path) -> ModuleHost {
-    ModuleHost::new(Profile::new(dir), vec![manifest("alpha"), manifest("beta")])
+    ModuleHost::new(
+        Profile::new(dir),
+        vec![manifest("alpha"), manifest("beta")],
+        HostBackends::fake(),
+    )
 }
 
 #[test]

@@ -1,0 +1,20 @@
+[default]
+description = "Everything the Spotify module needs while it is enabled."
+permissions = [
+  "allow-status",
+  "allow-connect",
+  "allow-disconnect",
+  "allow-profile",
+  "allow-player",
+  "allow-devices",
+  "allow-play",
+  "allow-pause",
+  "allow-next",
+  "allow-previous",
+  "allow-play-here",
+  "allow-play-playlist",
+  "allow-playlists",
+  "allow-activity-playlists",
+  "allow-set-activity-playlist",
+  "allow-clear-activity-playlist",
+]

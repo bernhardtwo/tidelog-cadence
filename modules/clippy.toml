@@ -50,4 +50,7 @@ disallowed-types = [
   { path = "cadence_host::ModuleHost", reason = "only the core manages modules" },
   { path = "cadence_host::EventBus", reason = "only the core publishes events" },
   { path = "cadence_host::ModuleGate", reason = "only the core enables modules" },
+  { path = "cadence_host::HostBackends", reason = "only the core picks the credential store and the browser opener" },
+  { path = "cadence_host::KeyringSecrets", reason = "use ModuleContext::secrets, scoped to the module" },
+  { path = "cadence_host::SystemOpener", reason = "use ModuleContext::open_external, limited to the declared hosts" },
 ]

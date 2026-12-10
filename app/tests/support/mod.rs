@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use std::sync::{Arc, Mutex};
 
-use cadence_host::Profile;
+use cadence_host::{HostBackends, Profile};
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder};
@@ -51,10 +51,21 @@ impl Notifier for FakeNotifier {
     }
 }
 
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct Fakes {
     pub login: Arc<FakeLoginItem>,
     pub notifier: Arc<FakeNotifier>,
+    pub backends: HostBackends,
+}
+
+impl Default for Fakes {
+    fn default() -> Self {
+        Self {
+            login: Arc::default(),
+            notifier: Arc::default(),
+            backends: HostBackends::fake(),
+        }
+    }
 }
 
 impl Fakes {
@@ -72,11 +83,15 @@ pub fn app(profile: &Path) -> App<MockRuntime> {
 
 pub fn app_with(profile: &Path, fakes: &Fakes) -> App<MockRuntime> {
     let platform = fakes.platform();
-    let mut app =
-        tidelog_cadence_lib::builder(mock_builder(), Profile::new(profile), move |_| platform)
-            .unwrap()
-            .build(tauri::generate_context!(test = true))
-            .unwrap();
+    let mut app = tidelog_cadence_lib::builder(
+        mock_builder(),
+        Profile::new(profile),
+        move |_| platform,
+        fakes.backends.clone(),
+    )
+    .unwrap()
+    .build(tauri::generate_context!(test = true))
+    .unwrap();
     app.run_iteration(|_, _| {});
     app
 }

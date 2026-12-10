@@ -9,7 +9,10 @@ use tauri::{Manager, Runtime};
 use crate::events::{CoreEvent, EventBus, EventSubscriber, ModuleEvents};
 use crate::gate::{GatePoisoned, ModuleGate};
 use crate::http::{HttpError, ScopedHttp};
+use crate::loopback::{LoopbackError, OAuthRedirect};
+use crate::opener::{HostBackends, OpenError, Opener};
 use crate::profile::Profile;
+use crate::secrets::{SecretError, SecretStore};
 use crate::store::{ModuleStore, StoreError};
 
 pub const MAIN_WINDOW: &str = "main";
@@ -32,6 +35,12 @@ pub enum HostError {
     InvalidSetting { id: String, key: String },
     #[error(transparent)]
     Http(#[from] HttpError),
+    #[error(transparent)]
+    Secret(#[from] SecretError),
+    #[error(transparent)]
+    Open(#[from] OpenError),
+    #[error(transparent)]
+    Loopback(#[from] LoopbackError),
     #[error("module state lock poisoned")]
     Poisoned,
 }
@@ -79,6 +88,8 @@ pub struct ModuleContext {
     gate: ModuleGate,
     events: EventSubscriber,
     core: ModuleStore,
+    secrets: SecretStore,
+    opener: Arc<dyn Opener>,
 }
 
 impl ModuleContext {
@@ -100,6 +111,21 @@ impl ModuleContext {
     #[must_use]
     pub fn http(&self) -> &ScopedHttp {
         &self.http
+    }
+
+    #[must_use]
+    pub fn secrets(&self) -> &SecretStore {
+        &self.secrets
+    }
+
+    pub fn open_external(&self, url: &str) -> Result<(), HostError> {
+        let url = self.http.check(url)?;
+        self.opener.open(url.as_str())?;
+        Ok(())
+    }
+
+    pub async fn oauth_loopback(&self, port: u16, path: &str) -> Result<OAuthRedirect, HostError> {
+        Ok(OAuthRedirect::bind(port, path).await?)
     }
 
     #[must_use]
@@ -179,11 +205,12 @@ pub struct ModuleHost {
     gate: ModuleGate,
     granted: Mutex<BTreeSet<String>>,
     bus: EventBus,
+    backends: HostBackends,
 }
 
 impl ModuleHost {
     #[must_use]
-    pub fn new(profile: Profile, manifests: Vec<ModuleManifest>) -> Self {
+    pub fn new(profile: Profile, manifests: Vec<ModuleManifest>, backends: HostBackends) -> Self {
         let gate = ModuleGate::default();
         Self {
             profile,
@@ -191,6 +218,7 @@ impl ModuleHost {
             bus: EventBus::new(gate.clone()),
             gate,
             granted: Mutex::new(BTreeSet::new()),
+            backends,
         }
     }
 
@@ -223,6 +251,8 @@ impl ModuleHost {
             gate: self.gate.clone(),
             events: self.bus.subscriber(),
             core: self.profile.core_store(),
+            secrets: SecretStore::new(id, Arc::clone(&self.backends.secrets)),
+            opener: Arc::clone(&self.backends.opener),
             manifest,
         })
     }
