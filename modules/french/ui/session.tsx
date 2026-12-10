@@ -1,6 +1,6 @@
 import type { Locale, ModuleInvoke } from "@tidelog-cadence/module-api";
 import { Button, Card, Label } from "@tidelog-cadence/ui-kit";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   type CardView,
   type Checked,
@@ -149,30 +149,32 @@ export function Session({
     setSound(chosen);
   };
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (typing(event.target)) {
-        return;
-      }
-      if (event.key === " " || event.key === "Enter") {
-        if (!answered) {
-          event.preventDefault();
-          reveal();
-        } else if (card?.practice) {
-          event.preventDefault();
-          void advance();
-        }
-        return;
-      }
-      const rating = RATINGS.find((value) => String(value) === event.key);
-      if (rating !== undefined && answered) {
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (typing(event.target)) {
+      return;
+    }
+    if (event.key === " " || event.key === "Enter") {
+      if (!answered) {
         event.preventDefault();
-        void grade(rating);
+        reveal();
+      } else if (card?.practice) {
+        event.preventDefault();
+        void advance();
       }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [answered, card, reveal, advance, grade]);
+      return;
+    }
+    const rating = RATINGS.find((value) => String(value) === event.key);
+    if (rating !== undefined && answered) {
+      event.preventDefault();
+      void grade(rating);
+    }
+  });
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKey(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
 
   const header = (
     <div className="flex flex-col gap-3">
