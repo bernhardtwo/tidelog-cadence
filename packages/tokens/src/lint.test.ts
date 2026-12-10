@@ -24,6 +24,24 @@ describe("token lint", () => {
     expect(kinds("a.tsx", '<p className="font-[Inter]" />\n')).toEqual([[1, "font"]]);
   });
 
+  it("flags font stacks written by hand in TypeScript", () => {
+    expect(kinds("a.ts", "const f = 'ui-monospace, \"SF Mono\", Menlo, monospace';\n")).toEqual([
+      [1, "font"],
+    ]);
+    expect(kinds("a.tsx", 'const f = "Inter, sans-serif";\n')).toEqual([[1, "font"]]);
+    expect(kinds("a.ts", "const f = `system-ui`;\n")).toEqual([[1, "font"]]);
+    expect(kinds("a.ts", 'const f = "monospace";\n')).toEqual([[1, "font"]]);
+    expect(kinds("a.tsx", "const f = '-apple-system, BlinkMacSystemFont';\n")).toEqual([
+      [1, "font"],
+    ]);
+  });
+
+  it("leaves ordinary words and token reads alone", () => {
+    expect(kinds("a.ts", 'const label = "Archivo";\n')).toEqual([]);
+    expect(kinds("a.ts", 'const hint = "Shows code in a monospace face";\n')).toEqual([]);
+    expect(kinds("a.ts", 'style.getPropertyValue("--tc-font-code");\n')).toEqual([]);
+  });
+
   it("flags radii that are not tokens", () => {
     expect(kinds("a.css", ".a { border-radius: 8px; }\n")).toEqual([[1, "radius"]]);
     expect(kinds("a.tsx", "const s = { borderRadius: 6 };\n")).toEqual([[1, "radius"]]);

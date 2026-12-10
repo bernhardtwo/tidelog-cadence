@@ -1,5 +1,5 @@
 import type { Locale, ModuleViewProps } from "@tidelog-cadence/module-api";
-import { Button, Card, Label } from "@tidelog-cadence/ui-kit";
+import { Button, Card, Label, Select } from "@tidelog-cadence/ui-kit";
 import { useCallback, useEffect, useId, useState } from "react";
 
 type Connection = "disconnected" | "connected" | "needs_reconsent";
@@ -98,7 +98,7 @@ interface Text {
   play: string;
   pause: string;
   next: string;
-  noCover: string;
+  cover: (album: string) => string;
   focus: string;
   leaveFocus: string;
   escHint: string;
@@ -148,7 +148,7 @@ const TEXT: Record<Locale, Text> = {
     play: "Play",
     pause: "Pause",
     next: "Next",
-    noCover: "Album art is not shown: the app only loads its own images.",
+    cover: (album) => `${album} cover`,
     focus: "Focus mode",
     leaveFocus: "Leave focus mode",
     escHint: "Esc to leave",
@@ -211,7 +211,7 @@ const TEXT: Record<Locale, Text> = {
     play: "Reproducir",
     pause: "Pausa",
     next: "Siguiente",
-    noCover: "La portada no se muestra: la app solo carga sus propias imágenes.",
+    cover: (album) => `Portada de ${album}`,
     focus: "Modo enfoque",
     leaveFocus: "Salir del modo enfoque",
     escHint: "Esc para salir",
@@ -294,6 +294,29 @@ function Controls({ text, player, size, act }: ControlsProps) {
   );
 }
 
+const COVER_HOST = "https://i.scdn.co/";
+
+function Cover({
+  text,
+  track,
+  size,
+}: {
+  readonly text: Text;
+  readonly track: Track | null | undefined;
+  readonly size: "card" | "focus";
+}) {
+  if (track === null || track === undefined || !track.imageUrl.startsWith(COVER_HOST)) {
+    return null;
+  }
+  return (
+    <img
+      src={track.imageUrl}
+      alt={text.cover(track.albumName)}
+      className={`${size === "focus" ? "size-80" : "size-40"} rounded-base border border-line object-cover`}
+    />
+  );
+}
+
 function deviceLine(text: Text, player: PlayerState | null): string {
   if (player?.active !== true || player.device === null) {
     return text.openSpotify;
@@ -337,6 +360,7 @@ function FocusMode({ text, player, act, leave }: FocusProps) {
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-bg p-12 text-center text-text"
     >
       <Label>{text.nowPlaying}</Label>
+      <Cover text={text} track={player?.track} size="focus" />
       <h2 id={titleId} className="m-0 font-display text-display tracking-display text-text">
         {player?.track?.name ?? text.nothingPlaying}
       </h2>
@@ -557,13 +581,13 @@ export default function SpotifyView({ invoke, locale }: ModuleViewProps) {
         </Card>
         {connected ? (
           <Card title={text.nowPlaying}>
+            <Cover text={text} track={player?.track} size="card" />
             <p className="m-0 font-display text-title tracking-display text-text">
               {player?.track?.name ?? text.nothingPlaying}
             </p>
             <p className="m-0 font-body text-body text-text-soft">{player?.track?.artists ?? ""}</p>
             <p className="m-0 font-body text-body text-text-muted">{deviceLine(text, player)}</p>
             <Controls text={text} player={player} size="touch" act={act} />
-            <Label>{text.noCover}</Label>
             <Button kind="outline" onClick={enterFocus}>
               {text.focus}
             </Button>
@@ -584,20 +608,18 @@ export default function SpotifyView({ invoke, locale }: ModuleViewProps) {
                   {row.activity}
                 </span>
                 <span className="font-body text-body text-text-muted">{row.name ?? text.none}</span>
-                <select
+                <Select
                   aria-label={text.choose(row.activity)}
                   disabled={!connected || playlists.length === 0}
-                  value=""
-                  onChange={(event) => void choose(row.activity, event.target.value)}
-                  className="ml-auto h-11 rounded-base border-2 border-field bg-bg px-3 font-body text-body text-text"
-                >
-                  <option value="">{text.pick}</option>
-                  {playlists.map((playlist) => (
-                    <option key={playlist.uri} value={playlist.uri}>
-                      {playlist.name}
-                    </option>
-                  ))}
-                </select>
+                  value={null}
+                  placeholder={text.pick}
+                  options={playlists.map((playlist) => ({
+                    value: playlist.uri,
+                    label: playlist.name,
+                  }))}
+                  onChange={(uri) => void choose(row.activity, uri)}
+                  className="ml-auto w-64"
+                />
                 <Button
                   kind="outline"
                   disabled={row.uri === null}

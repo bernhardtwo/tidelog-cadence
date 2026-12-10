@@ -56,6 +56,7 @@ fn paused_time_is_not_worked() {
         vec![DayEvent::BlockPaused {
             index: 0,
             name: "Work".to_owned(),
+            at: unix(monday(8, 10)),
         }]
     );
     let view = harness.controller.view();
@@ -70,6 +71,7 @@ fn paused_time_is_not_worked() {
         vec![DayEvent::BlockResumed {
             index: 0,
             name: "Work".to_owned(),
+            at: unix(monday(8, 25)),
         }]
     );
     harness.jump(monday(8, 35));

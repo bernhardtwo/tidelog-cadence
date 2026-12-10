@@ -1,4 +1,4 @@
-import { Label } from "@tidelog-cadence/ui-kit";
+import { Label, Select } from "@tidelog-cadence/ui-kit";
 import { useId } from "react";
 
 export const FIELD_CLASS =
@@ -130,23 +130,18 @@ export function ChoiceField<T extends string>({
   const id = useId();
   return (
     <Row label={label} id={id}>
-      <select
+      <Select
         id={id}
         value={value}
-        onChange={(event) => {
-          const next = options.find((option) => option.value === event.target.value);
-          if (next !== undefined) {
-            onChange(next.value);
+        options={options}
+        onChange={(next) => {
+          const option = options.find((candidate) => candidate.value === next);
+          if (option !== undefined) {
+            onChange(option.value);
           }
         }}
-        className={`${FIELD_CLASS} w-48`}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        className="w-48"
+      />
     </Row>
   );
 }

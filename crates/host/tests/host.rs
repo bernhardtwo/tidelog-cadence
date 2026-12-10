@@ -146,3 +146,45 @@ fn settings_start_from_the_manifest_defaults_and_are_validated() {
     ));
     assert!(dir.path().join("core/settings/alpha.json").is_file());
 }
+
+#[test]
+fn turning_a_module_off_runs_only_its_own_disable_handlers() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicU32, Ordering};
+    let dir = tempfile::tempdir().unwrap();
+    let host = host(dir.path());
+    let (alpha, beta) = (Arc::new(AtomicU32::new(0)), Arc::new(AtomicU32::new(0)));
+    let counter = Arc::clone(&alpha);
+    host.context("alpha").unwrap().on_disable(move || {
+        counter.fetch_add(1, Ordering::SeqCst);
+    });
+    let counter = Arc::clone(&beta);
+    host.context("beta").unwrap().on_disable(move || {
+        counter.fetch_add(1, Ordering::SeqCst);
+    });
+    host.enable("alpha").unwrap();
+    host.enable("beta").unwrap();
+    assert_eq!(alpha.load(Ordering::SeqCst), 0);
+    host.disable("alpha").unwrap();
+    assert_eq!(alpha.load(Ordering::SeqCst), 1);
+    assert_eq!(beta.load(Ordering::SeqCst), 0);
+    host.enable("alpha").unwrap();
+    host.disable("alpha").unwrap();
+    assert_eq!(alpha.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn a_disable_handler_sees_the_module_already_off() {
+    use std::sync::{Arc, Mutex};
+    let dir = tempfile::tempdir().unwrap();
+    let host = host(dir.path());
+    let context = host.context("alpha").unwrap();
+    let seen = Arc::new(Mutex::new(None));
+    let (probe, record) = (context.clone(), Arc::clone(&seen));
+    context.on_disable(move || {
+        *record.lock().unwrap() = Some(probe.is_enabled());
+    });
+    host.enable("alpha").unwrap();
+    host.disable("alpha").unwrap();
+    assert_eq!(*seen.lock().unwrap(), Some(false));
+}

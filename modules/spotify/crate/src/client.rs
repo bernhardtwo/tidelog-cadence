@@ -1,5 +1,8 @@
 use std::collections::BTreeMap;
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use cadence_host::{HttpRequest, HttpResponse, Method, ScopedHttp, SecretStore};
 use serde_json::{Value, json};
@@ -16,8 +19,21 @@ const REFRESH_LEAD_SECONDS: i64 = 60;
 const PLAYLIST_PAGE: u32 = 20;
 const PLAYLIST_PREFIX: &str = "spotify:playlist:";
 const COMPUTER: &str = "Computer";
+const RATE_LIMIT_RETRIES: u32 = 2;
+const LONGEST_RATE_LIMIT_WAIT: u32 = 30;
 
 pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
+pub type Sleep = Arc<dyn Fn(Duration) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
+
+#[must_use]
+pub fn system_sleep() -> Sleep {
+    Arc::new(|duration| {
+        Box::pin(async move {
+            let _ =
+                tauri::async_runtime::spawn_blocking(move || std::thread::sleep(duration)).await;
+        })
+    })
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Endpoints {
@@ -47,6 +63,7 @@ pub struct Spotify {
     secrets: SecretStore,
     endpoints: Endpoints,
     clock: Clock,
+    sleep: Sleep,
     cache: Mutex<Cached>,
 }
 
@@ -80,8 +97,15 @@ impl Spotify {
             secrets,
             endpoints,
             clock,
+            sleep: system_sleep(),
             cache: Mutex::new(Cached::Unknown),
         }
+    }
+
+    #[must_use]
+    pub fn with_sleep(mut self, sleep: Sleep) -> Self {
+        self.sleep = sleep;
+        self
     }
 
     fn cache(&self) -> std::sync::MutexGuard<'_, Cached> {
@@ -201,27 +225,34 @@ impl Spotify {
         path: &str,
         body: Option<&Value>,
     ) -> Result<String, SpotifyError> {
-        let tokens = self.access_token().await?;
-        let mut response = self.send(method, path, body, &tokens.access_token).await?;
-        if response.status == 401 {
-            let fresh = self.refresh(&tokens).await?;
-            response = self.send(method, path, body, &fresh.access_token).await?;
-        }
-        let text = response.text();
-        let result = classify(
-            command,
-            response.status,
-            &text,
-            response.header("retry-after"),
-        );
-        if result.outcome.is_success() {
-            Ok(text)
-        } else {
-            Err(api_error(
-                result.outcome,
-                result.message,
-                result.retry_after_seconds,
-            ))
+        let mut retries = 0;
+        loop {
+            let tokens = self.access_token().await?;
+            let mut response = self.send(method, path, body, &tokens.access_token).await?;
+            if response.status == 401 {
+                let fresh = self.refresh(&tokens).await?;
+                response = self.send(method, path, body, &fresh.access_token).await?;
+            }
+            let text = response.text();
+            let result = classify(
+                command,
+                response.status,
+                &text,
+                response.header("retry-after"),
+            );
+            if result.outcome.is_success() {
+                return Ok(text);
+            }
+            let wait = result.retry_after_seconds;
+            if result.outcome == Outcome::RateLimited
+                && retries < RATE_LIMIT_RETRIES
+                && wait <= LONGEST_RATE_LIMIT_WAIT
+            {
+                retries += 1;
+                (self.sleep)(Duration::from_secs(u64::from(wait))).await;
+                continue;
+            }
+            return Err(api_error(result.outcome, result.message, wait));
         }
     }
 

@@ -22,6 +22,7 @@
   --font-display: var(--tc-font-display);
   --font-body: var(--tc-font-body);
   --font-mono: var(--tc-font-mono);
+  --font-code: var(--tc-font-code);
   --text-*: initial;
   --text-timer: var(--tc-type-timer);
   --text-display: var(--tc-type-display);

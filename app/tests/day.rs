@@ -109,6 +109,16 @@ fn day_events_become_bus_events_and_notifications() {
             title: "Work".into(),
             message: "Break is over".into(),
         },
+        DayEvent::BlockPaused {
+            index: 0,
+            name: "Work".into(),
+            at: 32,
+        },
+        DayEvent::BlockResumed {
+            index: 0,
+            name: "Work".into(),
+            at: 35,
+        },
         DayEvent::BlockEnded {
             index: 0,
             name: "Work".into(),
@@ -140,6 +150,14 @@ fn day_events_become_bus_events_and_notifications() {
                 title: "Work".into(),
                 body: "Break is over".into()
             },
+            Routed::Bus(CoreEvent::Block(BlockEvent::Paused {
+                name: "Work".into(),
+                at: 32
+            })),
+            Routed::Bus(CoreEvent::Block(BlockEvent::Resumed {
+                name: "Work".into(),
+                at: 35
+            })),
             Routed::Bus(CoreEvent::Block(BlockEvent::Ended {
                 name: "Work".into(),
                 at: 40

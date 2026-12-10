@@ -1,5 +1,5 @@
 import type { Locale } from "@tidelog-cadence/module-api";
-import { Button, Card, Label } from "@tidelog-cadence/ui-kit";
+import { Button, Card, Label, Select } from "@tidelog-cadence/ui-kit";
 import { translate } from "../i18n.ts";
 import type { ModuleInfo, SettingSpec, SettingValue } from "../shell/backend.ts";
 import { coerceSetting } from "./settingValue.ts";
@@ -45,18 +45,13 @@ function SettingField({
           className="size-5 accent-accent"
         />
       ) : spec.kind === "choice" ? (
-        <select
+        <Select
           id={id}
           value={String(current)}
-          onChange={(event) => commit(event.target.value)}
-          className={FIELD}
-        >
-          {spec.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
+          options={spec.options.map((option) => ({ value: option, label: option }))}
+          onChange={commit}
+          className="w-48"
+        />
       ) : (
         <input
           id={id}

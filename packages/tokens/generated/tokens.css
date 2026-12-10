@@ -51,6 +51,7 @@
   --tc-font-display: "Funnel Display", system-ui, -apple-system, "Segoe UI", sans-serif;
   --tc-font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --tc-font-mono: "Funnel Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tc-font-code: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   --tc-type-timer: 112px;
   --tc-type-display: 40px;
   --tc-type-title: 24px;

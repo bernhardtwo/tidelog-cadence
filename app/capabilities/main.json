@@ -10,6 +10,7 @@
     "allow-set-module-enabled",
     "allow-set-module-setting",
     "allow-app-info",
+    "allow-open-sponsors",
     "allow-settings-get",
     "allow-settings-save",
     "allow-template-get",

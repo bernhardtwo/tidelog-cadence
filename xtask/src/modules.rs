@@ -20,6 +20,10 @@ pub const MODULE_DEPENDENCIES: &[&str] = &[
 pub const MODULE_BUILD_DEPENDENCIES: &[&str] = &["tauri-plugin"];
 pub const MODULE_DEV_DEPENDENCIES: &[&str] =
     &["cadence-host", "serde_json", "tauri", "tempfile", "tokio"];
+pub const CLIPPY_CONFIG_ALLOWLIST: &[&str] = &["modules/terminal/host"];
+const CLIPPY_CONFIG_NAMES: [&str; 2] = ["clippy.toml", ".clippy.toml"];
+const SKIPPED_DIRS: [&str; 4] = ["node_modules", "target", "dist", ".git"];
+
 pub const MODULE_EXTRA_DEPENDENCIES: &[(&str, &[&str])] = &[
     ("french", &["cadence-module-study"]),
     ("spotify", &["base64", "getrandom", "sha2"]),
@@ -47,9 +51,18 @@ pub enum XtaskError {
     Stale,
     #[error("module checks failed:\n{0}")]
     Report(String),
+    #[error("{path}: {source}")]
+    Json {
+        path: PathBuf,
+        source: serde_json::Error,
+    },
+    #[error("rustc -vV did not name the host triple")]
+    NoHostTriple,
+    #[error("{command} failed")]
+    Command { command: String },
 }
 
-fn read(path: &Path) -> Result<String, XtaskError> {
+pub(crate) fn read(path: &Path) -> Result<String, XtaskError> {
     fs::read_to_string(path).map_err(|source| XtaskError::Io {
         path: path.to_path_buf(),
         source,
@@ -63,7 +76,7 @@ fn parse_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T, XtaskError
     })
 }
 
-fn modules(root: &Path) -> Result<Vec<DiscoveredModule>, XtaskError> {
+pub(crate) fn modules(root: &Path) -> Result<Vec<DiscoveredModule>, XtaskError> {
     let dir = root.join("modules");
     if !dir.is_dir() {
         return Ok(Vec::new());
@@ -71,7 +84,7 @@ fn modules(root: &Path) -> Result<Vec<DiscoveredModule>, XtaskError> {
     Ok(discover(&dir)?)
 }
 
-fn finish(report: &[String]) -> Result<(), XtaskError> {
+pub(crate) fn finish(report: &[String]) -> Result<(), XtaskError> {
     if report.is_empty() {
         Ok(())
     } else {
@@ -304,13 +317,6 @@ pub fn check_module_dependencies(module: &DiscoveredModule) -> Result<Vec<String
     if manifest.contains_key("target") {
         report.push(format!("  {id} declares target specific dependencies"));
     }
-    for name in ["clippy.toml", ".clippy.toml"] {
-        if module.crate_dir().join(name).exists() {
-            report.push(format!(
-                "  {id} has its own {name}; module crates use modules/clippy.toml"
-            ));
-        }
-    }
     if enables_test_support(&manifest) {
         report.push(format!(
             "  {id} enables cadence-host/test-support outside dev-dependencies"
@@ -319,10 +325,63 @@ pub fn check_module_dependencies(module: &DiscoveredModule) -> Result<Vec<String
     Ok(report)
 }
 
+fn clippy_configs(dir: &Path, found: &mut Vec<PathBuf>) -> Result<(), XtaskError> {
+    let entries = fs::read_dir(dir).map_err(|source| XtaskError::Io {
+        path: dir.to_path_buf(),
+        source,
+    })?;
+    for entry in entries {
+        let entry = entry.map_err(|source| XtaskError::Io {
+            path: dir.to_path_buf(),
+            source,
+        })?;
+        let path = entry.path();
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if path.is_dir() {
+            if !SKIPPED_DIRS.contains(&name.as_ref()) {
+                clippy_configs(&path, found)?;
+            }
+        } else if CLIPPY_CONFIG_NAMES.contains(&name.as_ref()) {
+            found.push(path);
+        }
+    }
+    Ok(())
+}
+
+pub fn check_clippy_configs(root: &Path) -> Result<Vec<String>, XtaskError> {
+    let dir = root.join("modules");
+    if !dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut found = Vec::new();
+    clippy_configs(&dir, &mut found)?;
+    found.sort();
+    Ok(found
+        .iter()
+        .filter_map(|path| {
+            let relative = path.strip_prefix(root).unwrap_or(path);
+            let parent = relative.parent().unwrap_or(relative);
+            let shared = relative == Path::new("modules/clippy.toml");
+            let listed = path.file_name().is_some_and(|name| name == "clippy.toml")
+                && CLIPPY_CONFIG_ALLOWLIST
+                    .iter()
+                    .any(|allowed| parent == Path::new(allowed));
+            (!shared && !listed).then(|| {
+                format!(
+                    "  {} is not allowed; modules use modules/clippy.toml and only the crates in CLIPPY_CONFIG_ALLOWLIST may have their own",
+                    relative.display()
+                )
+            })
+        })
+        .collect())
+}
+
 pub fn check_dependencies(root: &Path) -> Result<(), XtaskError> {
     let mut report = Vec::new();
     for module in modules(root)? {
         report.extend(check_module_dependencies(&module)?);
     }
+    report.extend(check_clippy_configs(root)?);
     finish(&report)
 }

@@ -1,4 +1,4 @@
-use cadence_host::{HostError, InstanceError, ProfileError};
+use cadence_host::{HostError, InstanceError, OpenError, ProfileError};
 use cadence_manifest::ManifestError;
 
 use crate::documents::DocumentsError;
@@ -21,6 +21,8 @@ pub enum AppError {
     Documents(#[from] DocumentsError),
     #[error(transparent)]
     Platform(#[from] PlatformError),
+    #[error(transparent)]
+    Open(#[from] OpenError),
 }
 
 impl Serialize for AppError {

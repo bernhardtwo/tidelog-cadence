@@ -2,11 +2,14 @@ set dotenv-load := false
 
 default: check
 
-profile := env_var_or_default("CADENCE_PROFILE", "")
-
-dev:
+dev profile=env_var_or_default("CADENCE_PROFILE", ""):
+    #!/usr/bin/env bash
+    set -euo pipefail
     pnpm install --frozen-lockfile
-    pnpm --filter @tidelog-cadence/app dev
+    dir="{{profile}}"
+    if [ -z "$dir" ]; then dir="$(mktemp -d "${TMPDIR:-/tmp}/cadence-profile.XXXXXX")"; fi
+    echo "Cadence profile: $dir"
+    pnpm exec tauri dev -- -- --profile "$dir"
 
 fmt:
     cargo fmt --all
@@ -19,9 +22,15 @@ lint: ui-build
     cargo xtask check-modules
     cargo xtask check-permissions
     cargo xtask check-deps
+    cargo xtask check-sidecars
     pnpm exec biome check
     pnpm --filter @tidelog-cadence/tokens lint-tokens
     pnpm typecheck
+
+bundle:
+    pnpm install --frozen-lockfile
+    cargo xtask sidecars
+    pnpm exec tauri build --config app/tauri.bundle.conf.json
 
 ui-build:
     pnpm --filter @tidelog-cadence/app build

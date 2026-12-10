@@ -2,6 +2,7 @@ mod activity;
 mod sessions;
 
 use cadence_host::ModuleContext;
+use cadence_terminal_protocol::Encoding;
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::plugin::{Builder, TauriPlugin};
@@ -33,8 +34,13 @@ fn open_session(
 }
 
 #[tauri::command]
-fn write(sessions: State<'_, Sessions>, id: u64, data: String) -> Result<(), CommandError> {
-    Ok(sessions.write(id, &data)?)
+fn write(
+    sessions: State<'_, Sessions>,
+    id: u64,
+    data: String,
+    encoding: Option<Encoding>,
+) -> Result<(), CommandError> {
+    Ok(sessions.write_encoded(id, &data, encoding.unwrap_or_default())?)
 }
 
 #[tauri::command]
@@ -71,6 +77,12 @@ pub fn plugin<R: Runtime>(context: ModuleContext) -> TauriPlugin<R> {
         .setup(move |app, _api| {
             let launcher = context.clone();
             app.manage(Sessions::new(move || launcher.sidecar()));
+            let handle = app.clone();
+            context.on_disable(move || {
+                if let Some(sessions) = handle.try_state::<Sessions>() {
+                    sessions.close_all();
+                }
+            });
             Ok(())
         })
         .build()

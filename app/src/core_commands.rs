@@ -1,4 +1,7 @@
+use std::sync::Arc;
+
 use cadence_core::settings_json::AppSettings;
+use cadence_host::Opener;
 use serde::Serialize;
 use tauri::State;
 
@@ -6,19 +9,28 @@ use crate::day::{Day, apply_settings};
 use crate::documents::{Documents, EditableTemplate, TemplateIssue};
 use crate::error::AppError;
 
+pub const SPONSORS_URL: &str = "https://github.com/sponsors/bernhardtwo";
+
+pub struct CoreOpener(pub Arc<dyn Opener>);
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppInfo {
     version: &'static str,
-    sponsors_url: Option<&'static str>,
+    sponsors_url: &'static str,
 }
 
 #[tauri::command]
 pub fn app_info() -> AppInfo {
     AppInfo {
         version: env!("CARGO_PKG_VERSION"),
-        sponsors_url: None,
+        sponsors_url: SPONSORS_URL,
     }
+}
+
+#[tauri::command]
+pub fn open_sponsors(opener: State<'_, CoreOpener>) -> Result<(), AppError> {
+    Ok(opener.0.open(SPONSORS_URL)?)
 }
 
 #[tauri::command]

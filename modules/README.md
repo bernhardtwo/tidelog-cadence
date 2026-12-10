@@ -77,7 +77,11 @@ Unknown keys are rejected. Ask only for what the module uses: reviewers read the
   `HostError::SidecarNotAllowed`. Every call starts a new process.
   The binary is its own crate in the workspace (as `modules/terminal/host/`): it is not a module
   crate, so the dependency allowlist and `modules/clippy.toml` do not apply to it (it carries a
-  `clippy.toml` of its own), and it is reviewed like core code.
+  `clippy.toml` of its own, listed in `CLIPPY_CONFIG_ALLOWLIST` in `xtask/src/modules.rs`).
+  **A sidecar is fully trusted code.** It runs as the user, outside every guard rail on this
+  page: it can read and write any file, reach the network and start other programs. A sidecar,
+  and every change to one, only gets in after a review by the maintainer, line by line, like core
+  code. Release bundles ship it next to the app through Tauri's `externalBin`.
 - **Events.** Subscribe with `ModuleContext::on_event()`. The core publishes on its own typed bus;
   modules cannot publish, and they only receive what was published while they were on. Tauri's
   global `emit` and `listen` are forbidden.
@@ -104,14 +108,15 @@ Unknown keys are rejected. Ask only for what the module uses: reviewers read the
 
 ## What CI checks
 
-| Check                           | Fails when                                                                        |
-| ------------------------------- | --------------------------------------------------------------------------------- |
-| `cargo xtask check-modules`     | `app/Cargo.toml` does not list exactly the modules on disk                        |
-| `cargo xtask check-permissions` | `commands`, `build.rs`, `generate_handler!` and `permissions/default.toml` differ |
-| `cargo xtask check-deps`        | a module crate depends on something outside the allowlist                         |
-| `cargo clippy`                  | a module uses a forbidden API                                                     |
-| `cargo deny`                    | a banned crate (network, shell, fs plugins, OpenSSL) enters the tree              |
-| `biome`                         | a module view imports the Tauri API or the app shell                              |
+| Check                           | Fails when                                                                          |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| `cargo xtask check-modules`     | `app/Cargo.toml` does not list exactly the modules on disk                          |
+| `cargo xtask check-permissions` | `commands`, `build.rs`, `generate_handler!` and `permissions/default.toml` differ   |
+| `cargo xtask check-deps`        | a module crate leaves the allowlist, or a stray `clippy.toml` sits under `modules/` |
+| `cargo xtask check-sidecars`    | a module's sidecar is missing from `externalBin` in `app/tauri.bundle.conf.json`    |
+| `cargo clippy`                  | a module uses a forbidden API                                                       |
+| `cargo deny`                    | a banned crate (network, shell, fs plugins, OpenSSL) enters the tree                |
+| `biome`                         | a module view imports the Tauri API or the app shell                                |
 
 These are guard rails, not a sandbox: modules run in the app's process, and code review is the
 real boundary.

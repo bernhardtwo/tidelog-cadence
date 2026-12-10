@@ -156,7 +156,7 @@ function openSession(
     fontSize: font.size,
     cursorBlink: true,
   });
-  if (font.family !== "") {
+  if (font.family !== undefined) {
     terminal.options.fontFamily = font.family;
   }
   const fit = new FitAddon();
@@ -205,6 +205,12 @@ function openSession(
         const current = live();
         if (current !== null) {
           void invoke("write", { id: current, data });
+        }
+      });
+      terminal.onBinary((data) => {
+        const current = live();
+        if (current !== null) {
+          void invoke("write", { id: current, data: btoa(data), encoding: "base64" });
         }
       });
       terminal.onResize(({ cols, rows }) => {

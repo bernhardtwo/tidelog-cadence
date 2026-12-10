@@ -45,10 +45,12 @@ pub enum DayEvent {
     BlockPaused {
         index: usize,
         name: String,
+        at: i64,
     },
     BlockResumed {
         index: usize,
         name: String,
+        at: i64,
     },
     BlockRestored {
         index: usize,

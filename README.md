@@ -13,11 +13,22 @@ WebKitGTK development packages that Tauri 2 needs.
 
 ```sh
 pnpm install
-just dev                       # runs the app with a throwaway profile
+just dev                       # Vite and the app together, with a throwaway profile
 just check                     # everything CI runs
 ```
 
-All data lives under one profile directory. Pass `--profile <dir>` to keep it somewhere else.
+All data lives under one profile directory. `just dev` makes a new temporary one on every run and
+prints its path. To keep your data between runs, give it a fixed directory, either as an argument
+or through `CADENCE_PROFILE`:
+
+```sh
+just dev ~/cadence-dev-profile
+CADENCE_PROFILE=~/cadence-dev-profile just dev
+```
+
+A built app takes the same flag: `tidelog-cadence --profile <dir>`. Without it, the app uses the
+system data directory (`~/Library/Application Support/app.tidelog.cadence` on macOS,
+`$XDG_DATA_HOME/app.tidelog.cadence` on Linux).
 
 ## License
 

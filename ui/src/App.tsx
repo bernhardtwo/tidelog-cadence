@@ -6,7 +6,7 @@ import { PromptOverlay } from "./day/PromptOverlay.tsx";
 import { TodayScreen } from "./day/TodayScreen.tsx";
 import { useDay } from "./day/useDay.ts";
 import { resolveLocale, translate } from "./i18n.ts";
-import { getAutostart, setAutostart } from "./settings/backend.ts";
+import { getAutostart, openSponsors, setAutostart } from "./settings/backend.ts";
 import { SettingsScreen } from "./settings/SettingsScreen.tsx";
 import { useSettings } from "./settings/useSettings.ts";
 import {
@@ -113,6 +113,7 @@ export function App() {
               onChange={updateSettings}
               onToggleModule={toggleModule}
               onModuleSetting={moduleSetting}
+              onOpenSponsors={() => void openSponsors()}
             />
           )
         ) : route.kind === "templates" ? (

@@ -63,7 +63,7 @@ export function scenario(base: Pick<Scenario, "day">, scheme: "dark" | "light"):
   return {
     day: base.day,
     settings: settings(scheme),
-    info: { version: "0.1.0", sponsorsUrl: null },
+    info: { version: "0.1.0", sponsorsUrl: "https://github.com/sponsors/bernhardtwo" },
     modules: [
       {
         id: "example",

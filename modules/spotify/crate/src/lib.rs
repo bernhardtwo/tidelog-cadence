@@ -1,6 +1,7 @@
 mod activities;
 mod api;
 mod auth;
+mod block_music;
 mod client;
 mod error;
 mod pkce;
@@ -22,7 +23,8 @@ pub use api::{
     parse_player_state, parse_playlist_page, parse_profile, parse_scopes,
 };
 pub use auth::{Login, REDIRECT_PATH, REDIRECT_PORT, REDIRECT_URI, Tokens};
-pub use client::{Clock, Endpoints, Spotify, is_playlist_uri};
+pub use block_music::BlockMusic;
+pub use client::{Clock, Endpoints, Sleep, Spotify, is_playlist_uri, system_sleep};
 pub use error::SpotifyError;
 pub use pkce::{base64_url, code_challenge, code_verifier, is_valid_verifier, sha256};
 
@@ -228,14 +230,17 @@ pub fn plugin<R: Runtime>(context: ModuleContext) -> TauriPlugin<R> {
             let activities = Activities::new(context.store().clone());
             let (events, player, choices) =
                 (context.clone(), Arc::clone(&spotify), activities.clone());
+            let music = Arc::new(BlockMusic::default());
             context.on_event(move |event| {
                 let on = events.settings().is_ok_and(|settings| autoplay(&settings));
-                if let Ok(Some(uri)) = autoplay_uri(&event, on, &choices) {
-                    let player = Arc::clone(&player);
-                    tauri::async_runtime::spawn(async move {
+                let uri = autoplay_uri(&event, on, &choices).ok().flatten();
+                let (player, music) = (Arc::clone(&player), Arc::clone(&music));
+                tauri::async_runtime::spawn(async move {
+                    let _ = music.follow(&event, &player).await;
+                    if let Some(uri) = uri {
                         let _ = player.play_playlist(&uri).await;
-                    });
-                }
+                    }
+                });
             });
             app.manage(Module {
                 context,

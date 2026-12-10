@@ -549,3 +549,74 @@ fn errors_reach_the_view_as_a_code_and_a_message() {
         "not_configured"
     );
 }
+
+fn recording_sleep() -> (
+    Arc<std::sync::Mutex<Vec<u64>>>,
+    cadence_module_spotify::Sleep,
+) {
+    let slept = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let record = Arc::clone(&slept);
+    let sleep: cadence_module_spotify::Sleep = Arc::new(move |duration: std::time::Duration| {
+        record.lock().unwrap().push(duration.as_secs());
+        Box::pin(async {})
+    });
+    (slept, sleep)
+}
+
+#[tokio::test]
+async fn a_429_waits_what_retry_after_says_and_then_retries() {
+    let fixture = connected();
+    let (slept, sleep) = recording_sleep();
+    let spotify = spotify_for(&fixture.server, &fixture.secrets).with_sleep(sleep);
+    fixture.server.on(
+        "GET",
+        "/v1/me/player",
+        MockResponse::new(429, "").header("Retry-After", "3"),
+    );
+    fixture
+        .server
+        .on("GET", "/v1/me/player", MockResponse::new(200, PLAYER));
+    let state = spotify.player().await.unwrap();
+    assert!(state.is_playing);
+    assert_eq!(*slept.lock().unwrap(), [3]);
+    assert_eq!(fixture.server.requests().len(), 2);
+}
+
+#[tokio::test]
+async fn a_retry_after_longer_than_the_limit_is_reported_without_waiting() {
+    let fixture = connected();
+    let (slept, sleep) = recording_sleep();
+    let spotify = spotify_for(&fixture.server, &fixture.secrets).with_sleep(sleep);
+    fixture.server.on(
+        "PUT",
+        "/v1/me/player/play",
+        MockResponse::new(429, "").header("Retry-After", "120"),
+    );
+    let error = spotify.play().await.unwrap_err();
+    assert!(matches!(
+        error,
+        SpotifyError::Api {
+            outcome: Outcome::RateLimited,
+            retry_after_seconds: 120,
+            ..
+        }
+    ));
+    assert_eq!(*slept.lock().unwrap(), Vec::<u64>::new());
+    assert_eq!(fixture.server.requests().len(), 1);
+}
+
+#[tokio::test]
+async fn a_server_that_keeps_limiting_is_retried_twice_and_then_reported() {
+    let fixture = connected();
+    let (slept, sleep) = recording_sleep();
+    let spotify = spotify_for(&fixture.server, &fixture.secrets).with_sleep(sleep);
+    fixture.server.on(
+        "POST",
+        "/v1/me/player/next",
+        MockResponse::new(429, "").header("Retry-After", "1"),
+    );
+    let error = spotify.next().await.unwrap_err();
+    assert_eq!(api_code(&error), Some(Outcome::RateLimited));
+    assert_eq!(*slept.lock().unwrap(), [1, 1]);
+    assert_eq!(fixture.server.requests().len(), 3);
+}

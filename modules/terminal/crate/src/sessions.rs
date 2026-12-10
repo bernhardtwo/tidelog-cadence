@@ -174,16 +174,24 @@ impl Sessions {
     }
 
     pub fn write(&self, id: u64, data: &str) -> Result<(), TerminalError> {
+        self.write_encoded(id, data, Encoding::Utf8)
+    }
+
+    pub fn write_encoded(
+        &self,
+        id: u64,
+        data: &str,
+        encoding: Encoding,
+    ) -> Result<(), TerminalError> {
+        let request = Request::Input {
+            data: data.to_owned(),
+            encoding,
+        };
+        request.input_bytes()?;
         let now = millis(self.epoch);
         self.with_session(id, |session| {
             lock(&session.activity).input(now);
-            send(
-                &mut session.stdin,
-                &Request::Input {
-                    data: data.to_owned(),
-                    encoding: Encoding::Utf8,
-                },
-            )
+            send(&mut session.stdin, &request)
         })
     }
 
@@ -203,6 +211,13 @@ impl Sessions {
             .ok_or(TerminalError::Unknown(id))?;
         let _ = send(&mut session.stdin, &Request::Close);
         Ok(())
+    }
+
+    pub fn close_all(&self) {
+        let sessions = std::mem::take(&mut lock(&self.table).sessions);
+        for (_, mut session) in sessions {
+            let _ = send(&mut session.stdin, &Request::Close);
+        }
     }
 
     pub fn list(&self) -> Result<Vec<SessionInfo>, TerminalError> {

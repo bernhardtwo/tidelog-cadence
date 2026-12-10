@@ -84,6 +84,12 @@ impl EventRouter {
                 self.phase = None;
                 CoreEvent::Block(BlockEvent::Started { name, at })
             }
+            DayEvent::BlockPaused { name, at, .. } => {
+                CoreEvent::Block(BlockEvent::Paused { name, at })
+            }
+            DayEvent::BlockResumed { name, at, .. } => {
+                CoreEvent::Block(BlockEvent::Resumed { name, at })
+            }
             DayEvent::BlockEnded { name, at, .. } => {
                 self.phase = None;
                 CoreEvent::Block(BlockEvent::Ended { name, at })
@@ -108,9 +114,7 @@ impl EventRouter {
                     body: message,
                 });
             }
-            DayEvent::BlockPaused { .. }
-            | DayEvent::BlockResumed { .. }
-            | DayEvent::BlockRestored { .. }
+            DayEvent::BlockRestored { .. }
             | DayEvent::PushupPrompt { .. }
             | DayEvent::PushupsLogged { .. } => return None,
         };

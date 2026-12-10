@@ -2,6 +2,7 @@ target/
 node_modules/
 dist/
 app/gen/
+app/binaries/
 qa/
 test-results/
 playwright-report/

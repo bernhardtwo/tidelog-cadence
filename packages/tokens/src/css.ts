@@ -4,11 +4,32 @@ import { accentColors, type Scheme, schemeColors } from "./theme.ts";
 
 const SYSTEM_FONTS = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
-const FONT_FILES: Record<keyof typeof tokens.font, string> = {
+const FACES = {
+  display: tokens.font.display,
+  body: tokens.font.body,
+  mono: tokens.font.mono,
+} as const;
+
+const FONT_FILES: Record<keyof typeof FACES, string> = {
   display: "funnel-display",
   body: "archivo",
   mono: "funnel-sans",
 };
+
+const GENERIC_FAMILIES = new Set([
+  "monospace",
+  "sans-serif",
+  "serif",
+  "system-ui",
+  "ui-monospace",
+  "ui-sans-serif",
+  "ui-serif",
+]);
+
+const stack = (names: readonly string[]): string =>
+  names
+    .map((name) => (GENERIC_FAMILIES.has(name) || !name.includes(" ") ? name : `"${name}"`))
+    .join(", ");
 
 const kebab = (name: string): string => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -42,12 +63,15 @@ function colorLines(scheme: Scheme): string[] {
 }
 
 function staticLines(): string[] {
-  const fonts = Object.fromEntries(
-    Object.entries(tokens.font).map(([role, font]) => [
-      `font-${role}`,
-      `"${font.family}", ${SYSTEM_FONTS}`,
-    ]),
-  );
+  const fonts = {
+    ...Object.fromEntries(
+      Object.entries(FACES).map(([role, font]) => [
+        `font-${role}`,
+        `"${font.family}", ${SYSTEM_FONTS}`,
+      ]),
+    ),
+    "font-code": stack(tokens.font.code.stack),
+  };
   const px = (group: Record<string, number>, prefix: string) =>
     Object.fromEntries(
       Object.entries(group).map(([name, value]) => [`${prefix}-${kebab(name)}`, `${value}px`]),
@@ -77,7 +101,7 @@ function staticLines(): string[] {
 }
 
 function fontFaces(): string[] {
-  return Object.entries(tokens.font).flatMap(([role, font]) =>
+  return Object.entries(FACES).flatMap(([role, font]) =>
     font.weights.map((weight) =>
       block("@font-face", [
         `font-family: "${font.family}";`,

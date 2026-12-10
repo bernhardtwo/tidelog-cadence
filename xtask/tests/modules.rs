@@ -8,8 +8,8 @@ use std::fs;
 use std::path::Path;
 
 use xtask::modules::{
-    BEGIN, END, XtaskError, check_dependencies, check_permissions, render_app_manifest,
-    sync_modules,
+    BEGIN, CLIPPY_CONFIG_ALLOWLIST, END, XtaskError, check_dependencies, check_permissions,
+    render_app_manifest, sync_modules,
 };
 
 fn manifest(id: &str, commands: &[&str]) -> String {
@@ -149,6 +149,48 @@ fn a_module_crate_cannot_bring_its_own_clippy_config() {
         );
         fs::remove_file(&path).unwrap();
     }
+}
+
+#[test]
+fn a_clippy_config_anywhere_under_modules_fails() {
+    let root = fixture(&["ping"], &["ping"], "ping", &["allow-ping"]);
+    for dir in [
+        "modules/alpha",
+        "modules/alpha/ui",
+        "modules/alpha/crate/src",
+        "modules/alpha/helper",
+        "modules/terminal/crate",
+    ] {
+        for name in ["clippy.toml", ".clippy.toml"] {
+            let dir = root.path().join(dir);
+            fs::create_dir_all(&dir).unwrap();
+            let path = dir.join(name);
+            fs::write(&path, "disallowed-methods = []\n").unwrap();
+            let Err(XtaskError::Report(report)) = check_dependencies(root.path()) else {
+                panic!("{} was accepted", path.display());
+            };
+            assert!(report.contains(name), "{report}");
+            fs::remove_file(&path).unwrap();
+        }
+    }
+}
+
+#[test]
+fn only_the_shared_and_listed_clippy_configs_are_accepted() {
+    let root = fixture(&["ping"], &["ping"], "ping", &["allow-ping"]);
+    fs::write(root.path().join("modules/clippy.toml"), "").unwrap();
+    for dir in CLIPPY_CONFIG_ALLOWLIST {
+        let dir = root.path().join(dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("clippy.toml"), "").unwrap();
+    }
+    assert_eq!(CLIPPY_CONFIG_ALLOWLIST, &["modules/terminal/host"]);
+    check_dependencies(root.path()).unwrap();
+    fs::write(root.path().join("modules/.clippy.toml"), "").unwrap();
+    assert!(matches!(
+        check_dependencies(root.path()),
+        Err(XtaskError::Report(_))
+    ));
 }
 
 #[test]

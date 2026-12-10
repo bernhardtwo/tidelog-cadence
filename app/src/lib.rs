@@ -6,6 +6,7 @@ mod error;
 mod modules;
 pub mod platform;
 mod platform_commands;
+pub mod startup;
 pub mod tray;
 
 use cadence_host::{HostBackends, Instance, ModuleHost, Profile};
@@ -38,12 +39,14 @@ pub fn builder<R: Runtime>(
 ) -> Result<tauri::Builder<R>, AppError> {
     let documents = Documents::new(&profile);
     let day = day::Day::new(&profile, &documents);
+    let opener = core_commands::CoreOpener(std::sync::Arc::clone(&backends.opener));
     let host = ModuleHost::new(profile, manifests()?, backends);
     let mut builder = builder.invoke_handler(tauri::generate_handler![
         modules::list_modules,
         modules::set_module_enabled,
         modules::set_module_setting,
         core_commands::app_info,
+        core_commands::open_sponsors,
         core_commands::settings_get,
         core_commands::settings_save,
         core_commands::template_get,
@@ -58,6 +61,7 @@ pub fn builder<R: Runtime>(
     }
     Ok(builder
         .manage(host)
+        .manage(opener)
         .manage(documents)
         .manage(day)
         .setup(move |app| {
@@ -90,10 +94,9 @@ pub fn run() -> Result<(), AppError> {
     let handle = app.handle().clone();
     tray::install(&handle)?;
     instance.on_wake(move || tray::show_main(&handle));
-    if !start_hidden {
-        tray::show_main(app.handle());
-    }
-    app.run(|_, _| {});
+    app.run(move |app, event| {
+        startup::on_run_event(&event, start_hidden, || tray::show_main(app));
+    });
     drop(instance);
     Ok(())
 }

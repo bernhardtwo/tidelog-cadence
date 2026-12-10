@@ -19,8 +19,6 @@ const COLORS: readonly (readonly [string, string])[] = [
 
 const DEFAULT_SIZE = 13;
 
-const MONOSPACE = 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
-
 export function terminalTheme(style: StyleSource): Record<string, string> {
   return Object.fromEntries(
     COLORS.map(([key, variable]) => [key, style.getPropertyValue(variable).trim()]).filter(
@@ -29,10 +27,11 @@ export function terminalTheme(style: StyleSource): Record<string, string> {
   );
 }
 
-export function terminalFont(style: StyleSource): { family: string; size: number } {
+export function terminalFont(style: StyleSource): { family: string | undefined; size: number } {
   const size = Number.parseFloat(style.getPropertyValue("--tc-type-label"));
+  const family = style.getPropertyValue("--tc-font-code").trim();
   return {
-    family: MONOSPACE,
+    family: family === "" ? undefined : family,
     size: Number.isFinite(size) && size > 0 ? size : DEFAULT_SIZE,
   };
 }

@@ -252,3 +252,56 @@ fn a_launch_failure_is_reported_and_leaves_nothing_behind() {
     ));
     assert_eq!(sessions.list().unwrap().len(), 0);
 }
+
+#[test]
+fn closing_everything_tells_every_sidecar_and_forgets_every_session() {
+    let fixture = fixture(Script::Echo);
+    let (first_send, first) = sink();
+    let (second_send, second) = sink();
+    fixture.sessions.open(80, 24, first_send).unwrap();
+    fixture.sessions.open(100, 30, second_send).unwrap();
+    assert_eq!(next(&first), output(b"hello"));
+    assert_eq!(next(&second), output(b"hello"));
+    fixture.sessions.close_all();
+    let closes = requests(&fixture.log, 4)
+        .into_iter()
+        .filter(|request| *request == Request::Close)
+        .count();
+    assert_eq!(closes, 2);
+    assert_eq!(fixture.sessions.list().unwrap().len(), 0);
+    assert_eq!(next(&first), SessionMessage::Exit { code: Some(0) });
+    assert_eq!(next(&second), SessionMessage::Exit { code: Some(0) });
+}
+
+#[test]
+fn binary_input_travels_as_base64_and_reaches_the_shell_byte_for_byte() {
+    let fixture = fixture(Script::Echo);
+    let (send, received) = sink();
+    let id = fixture.sessions.open(80, 24, send).unwrap();
+    assert_eq!(next(&received), output(b"hello"));
+    fixture
+        .sessions
+        .write_encoded(id, "G1tNICEh/w==", Encoding::Base64)
+        .unwrap();
+    assert_eq!(next(&received), output(b"\x1b[M !!\xff"));
+}
+
+#[test]
+fn input_that_is_not_base64_is_refused_before_it_reaches_the_sidecar() {
+    let fixture = fixture(Script::Echo);
+    let (send, received) = sink();
+    let id = fixture.sessions.open(80, 24, send).unwrap();
+    assert_eq!(next(&received), output(b"hello"));
+    let result = fixture
+        .sessions
+        .write_encoded(id, "not base64!", Encoding::Base64);
+    assert!(matches!(result, Err(TerminalError::Protocol(_))));
+    fixture.sessions.resize(id, 90, 30).unwrap();
+    assert_eq!(
+        requests(&fixture.log, 2),
+        vec![
+            Request::Open { cols: 80, rows: 24 },
+            Request::Resize { cols: 90, rows: 30 }
+        ]
+    );
+}

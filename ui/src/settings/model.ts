@@ -19,5 +19,5 @@ export interface AppSettings {
 
 export interface AppInfo {
   readonly version: string;
-  readonly sponsorsUrl: string | null;
+  readonly sponsorsUrl: string;
 }

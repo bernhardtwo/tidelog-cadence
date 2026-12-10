@@ -19,6 +19,16 @@ const FONT_PATTERNS = [
   /\bfont-\[/,
 ];
 
+const GENERIC = "(?:monospace|sans-serif|serif|cursive|fantasy)";
+
+const SCRIPT_FONT_PATTERNS = [
+  /(?<![\w-])(?:ui-monospace|ui-sans-serif|ui-serif|ui-rounded|system-ui|-apple-system|BlinkMacSystemFont)(?![\w-])/,
+  new RegExp(`,\\s*${GENERIC}\\s*["'\`]`),
+  new RegExp(`["'\`]\\s*${GENERIC}\\s*["'\`]`),
+];
+
+const SCRIPT = /\.tsx?$/;
+
 const RADIUS_DECLARATION =
   /(?:border(?:-[a-z]+)*-radius|borderRadius|border\w*Radius)\s*:\s*([^;}\n,]+)/;
 const RADIUS_CLASS = /(?<![\w-])rounded(?:-[trblse]{1,2})?(?:-([\w[\].]+))?(?![\w-])/g;
@@ -48,7 +58,10 @@ export function lintSource(path: string, text: string): Violation[] {
     if (COLOR_PATTERNS.some((pattern) => pattern.test(line))) {
       push("color");
     }
-    if (FONT_PATTERNS.some((pattern) => pattern.test(line))) {
+    const fontPatterns = SCRIPT.test(path)
+      ? [...FONT_PATTERNS, ...SCRIPT_FONT_PATTERNS]
+      : FONT_PATTERNS;
+    if (fontPatterns.some((pattern) => pattern.test(line))) {
       push("font");
     }
     if (radiusViolation(line)) {

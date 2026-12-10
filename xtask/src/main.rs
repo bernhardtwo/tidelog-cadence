@@ -27,8 +27,20 @@ fn main() -> ExitCode {
         "check-deps" => modules::check_dependencies(&root)
             .map(|()| "module dependencies within the allowlist".to_owned())
             .map_err(|error| error.to_string()),
+        "check-sidecars" => xtask::sidecars::check_sidecars(&root)
+            .map(|()| "every module sidecar ships in the bundle".to_owned())
+            .map_err(|error| error.to_string()),
+        "sidecars" => xtask::sidecars::build_sidecars(&root)
+            .map(|paths| {
+                paths
+                    .iter()
+                    .map(|path| path.display().to_string())
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            })
+            .map_err(|error| error.to_string()),
         _ => Err(
-            "usage: cargo xtask check-text | sync-modules | check-modules | check-permissions | check-deps"
+            "usage: cargo xtask check-text | sync-modules | check-modules | check-permissions | check-deps | check-sidecars | sidecars"
                 .to_owned(),
         ),
     };

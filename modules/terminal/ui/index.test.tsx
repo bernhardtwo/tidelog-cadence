@@ -8,6 +8,7 @@ const fakes = vi.hoisted(() => {
     options: Record<string, unknown>;
     written: string[] = [];
     data: ((data: string) => void)[] = [];
+    binary: ((data: string) => void)[] = [];
     resized: ((size: { cols: number; rows: number }) => void)[] = [];
     opened: HTMLElement | null = null;
     disposed = false;
@@ -33,6 +34,10 @@ const fakes = vi.hoisted(() => {
     }
     onData(handler: (data: string) => void) {
       this.data.push(handler);
+      return { dispose() {} };
+    }
+    onBinary(handler: (data: string) => void) {
+      this.binary.push(handler);
       return { dispose() {} };
     }
     onResize(handler: (size: { cols: number; rows: number }) => void) {
@@ -178,6 +183,22 @@ describe("Terminal", () => {
     expect(fake.invoke).toHaveBeenCalledWith("resize", { id: 7, cols: 120, rows: 40 });
   });
 
+  it("forwards binary input such as mouse reports as base64", async () => {
+    const fake = backend();
+    show(fake);
+    const terminal = await waitFor(() => {
+      const found = fakes.terminals[0];
+      expect(found?.binary.length).toBe(1);
+      return found;
+    });
+    terminal?.binary[0]?.("\x1b[M !!\xff");
+    expect(fake.invoke).toHaveBeenCalledWith("write", {
+      id: 7,
+      data: "G1tNICEh/w==",
+      encoding: "base64",
+    });
+  });
+
   it("opens more sessions in tabs and closes the active one", async () => {
     const fake = backend();
     show(fake);
@@ -245,11 +266,12 @@ describe("Terminal", () => {
 
   it("themes the terminal from the page tokens", async () => {
     document.documentElement.style.setProperty("--tc-text", "token-text");
+    document.documentElement.style.setProperty("--tc-font-code", "token-code");
     const fake = backend();
     show(fake);
     await screen.findByRole("tab", { name: /Shell 1/ });
     const terminal = fakes.terminals[0];
     expect(terminal?.options["theme"]).toMatchObject({ foreground: "token-text" });
-    expect(terminal?.options["fontFamily"]).toContain("monospace");
+    expect(terminal?.options["fontFamily"]).toBe("token-code");
   });
 });

@@ -7,6 +7,7 @@ const APP_COMMANDS: &[&str] = &[
     "set_module_enabled",
     "set_module_setting",
     "app_info",
+    "open_sponsors",
     "settings_get",
     "settings_save",
     "template_get",

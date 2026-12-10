@@ -27,6 +27,8 @@ pub enum PomodoroEvent {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum BlockEvent {
     Started { name: String, at: i64 },
+    Paused { name: String, at: i64 },
+    Resumed { name: String, at: i64 },
     Ended { name: String, at: i64 },
 }
 

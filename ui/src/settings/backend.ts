@@ -11,3 +11,5 @@ export const getAutostart = () => invoke<boolean>("autostart_get");
 export const setAutostart = (enabled: boolean) => invoke<void>("autostart_set", { enabled });
 
 export const getAppInfo = () => invoke<AppInfo>("app_info");
+
+export const openSponsors = () => invoke<void>("open_sponsors");

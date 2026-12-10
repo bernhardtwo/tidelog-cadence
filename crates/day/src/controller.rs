@@ -253,6 +253,7 @@ impl DayController {
         events.push(DayEvent::BlockPaused {
             index,
             name: self.block_name(index),
+            at: unix(self.now),
         });
         self.persist();
         events.extend(self.evaluate(true));
@@ -279,6 +280,7 @@ impl DayController {
         events.push(DayEvent::BlockResumed {
             index,
             name: self.block_name(index),
+            at: unix(self.now),
         });
         self.persist();
         events.extend(self.evaluate(true));

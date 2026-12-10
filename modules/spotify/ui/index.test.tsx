@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SpotifyView from "./index.tsx";
 
@@ -14,7 +14,7 @@ const PLAYING = {
     name: "Track A",
     artists: "Artist A, Artist B",
     albumName: "Album A",
-    imageUrl: "https://i.example/album-300.jpg",
+    imageUrl: "https://i.scdn.co/image/album-a-300",
     durationMs: 180000,
   },
   contextUri: "spotify:playlist:p1",
@@ -149,12 +149,22 @@ describe("Spotify", () => {
     expect(await screen.findByText("Track A")).toBeTruthy();
     expect(screen.getByText("Artist A, Artist B")).toBeTruthy();
     expect(screen.getByText("Playing on MY-PC")).toBeTruthy();
-    expect(screen.queryByRole("img")).toBe(null);
-    expect(screen.getByText(/Album art is not shown/)).toBeTruthy();
+    const cover = screen.getByRole("img", { name: "Album A cover" });
+    expect(cover.getAttribute("src")).toBe("https://i.scdn.co/image/album-a-300");
+    expect(screen.queryByText(/Album art is not shown/)).toBe(null);
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("pause"));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("next"));
+  });
+
+  it("only shows covers served by Spotify's image host", async () => {
+    const invoke = backend({
+      player: { ...PLAYING, track: { ...PLAYING.track, imageUrl: "https://evil.example/a.jpg" } },
+    });
+    show(invoke);
+    expect(await screen.findByText("Track A")).toBeTruthy();
+    expect(screen.queryByRole("img")).toBe(null);
   });
 
   it("offers to play here when no device is active", async () => {
@@ -181,9 +191,10 @@ describe("Spotify", () => {
   it("chooses and clears the playlist of an activity", async () => {
     const invoke = backend({ activities: [{ activity: "Deep work", uri: null, name: null }] });
     show(invoke);
-    const select = await screen.findByLabelText("Playlist for Deep work");
-    await screen.findByRole("option", { name: "Cosmic" });
-    fireEvent.change(select, { target: { value: "spotify:playlist:p2" } });
+    const select = await screen.findByRole("combobox", { name: "Playlist for Deep work" });
+    await waitFor(() => expect(select.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(select);
+    fireEvent.click(await screen.findByRole("option", { name: "Cosmic" }));
     await waitFor(() =>
       expect(invoke).toHaveBeenCalledWith("set_activity_playlist", {
         activity: "Deep work",
@@ -210,6 +221,7 @@ describe("Spotify", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog.className).toContain("fixed inset-0");
     expect(dialog.textContent).toContain("Track A");
+    expect(within(dialog).getByRole("img", { name: "Album A cover" })).toBeTruthy();
     expect(requestFullscreen).toHaveBeenCalled();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBe(null);

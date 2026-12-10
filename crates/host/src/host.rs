@@ -85,6 +85,41 @@ struct SettingsState {
     values: BTreeMap<String, SettingValue>,
 }
 
+type DisableHandler = Arc<dyn Fn() + Send + Sync>;
+
+#[derive(Clone, Default)]
+struct DisableHandlers(Arc<Mutex<BTreeMap<String, Vec<DisableHandler>>>>);
+
+impl std::fmt::Debug for DisableHandlers {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("DisableHandlers")
+    }
+}
+
+impl DisableHandlers {
+    fn add(&self, id: &str, handler: DisableHandler) {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .entry(id.to_owned())
+            .or_default()
+            .push(handler);
+    }
+
+    fn run(&self, id: &str) {
+        let handlers = self
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(id)
+            .cloned()
+            .unwrap_or_default();
+        for handler in handlers {
+            handler();
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ModuleContext {
     manifest: Arc<ModuleManifest>,
@@ -96,6 +131,7 @@ pub struct ModuleContext {
     secrets: SecretStore,
     opener: Arc<dyn Opener>,
     sidecars: Arc<dyn SidecarLauncher>,
+    disable_handlers: DisableHandlers,
 }
 
 impl ModuleContext {
@@ -180,6 +216,14 @@ impl ModuleContext {
         });
     }
 
+    pub fn on_disable<F>(&self, handler: F)
+    where
+        F: Fn() + Send + Sync + 'static,
+    {
+        self.disable_handlers
+            .add(&self.manifest.id, Arc::new(handler));
+    }
+
     pub fn gated<R, H>(&self, handler: H) -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'static
     where
         R: Runtime,
@@ -221,6 +265,7 @@ pub struct ModuleHost {
     granted: Mutex<BTreeSet<String>>,
     bus: EventBus,
     backends: HostBackends,
+    disable_handlers: DisableHandlers,
 }
 
 impl ModuleHost {
@@ -234,6 +279,7 @@ impl ModuleHost {
             gate,
             granted: Mutex::new(BTreeSet::new()),
             backends,
+            disable_handlers: DisableHandlers::default(),
         }
     }
 
@@ -269,6 +315,7 @@ impl ModuleHost {
             secrets: SecretStore::new(id, Arc::clone(&self.backends.secrets)),
             opener: Arc::clone(&self.backends.opener),
             sidecars: Arc::clone(&self.backends.sidecars),
+            disable_handlers: self.disable_handlers.clone(),
             manifest,
         })
     }
@@ -317,8 +364,13 @@ impl ModuleHost {
 
     pub fn disable(&self, id: &str) -> Result<(), HostError> {
         self.manifest(id)?;
+        let was_enabled = self.gate.is_enabled(id);
         self.gate.set(id, false)?;
-        self.persist()
+        let persisted = self.persist();
+        if was_enabled {
+            self.disable_handlers.run(id);
+        }
+        persisted
     }
 
     pub fn activate<R: Runtime, M: Manager<R>>(&self, app: &M, id: &str) -> Result<(), HostError> {

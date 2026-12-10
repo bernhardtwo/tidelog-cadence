@@ -43,13 +43,11 @@ describe("terminal theme", () => {
     });
   });
 
-  it("uses the system monospace family and the label size of the tokens", () => {
-    const family = 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+  it("uses the code font and the label size of the tokens", () => {
+    const family = 'ui-monospace, "SF Mono", monospace';
     expect(
-      terminalFont(
-        style({ "--tc-font-mono": ' "Funnel Sans", system-ui', "--tc-type-label": "14px" }),
-      ),
+      terminalFont(style({ "--tc-font-code": ` ${family} `, "--tc-type-label": "14px" })),
     ).toEqual({ family, size: 14 });
-    expect(terminalFont(style({}))).toEqual({ family, size: 13 });
+    expect(terminalFont(style({}))).toEqual({ family: undefined, size: 13 });
   });
 });

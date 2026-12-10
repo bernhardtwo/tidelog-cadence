@@ -7,6 +7,7 @@ import type { ModuleInfo, SettingValue } from "../shell/backend.ts";
 import { presetAccent } from "./appearance.ts";
 import { ModulesSection } from "./ModulesSection.tsx";
 import type { AppInfo, AppSettings } from "./model.ts";
+import { SponsorsLine } from "./SponsorsLine.tsx";
 
 export interface SettingsScreenProps {
   readonly locale: Locale;
@@ -18,6 +19,7 @@ export interface SettingsScreenProps {
   readonly onChange: (settings: AppSettings) => void;
   readonly onToggleModule: (id: string, enabled: boolean) => void;
   readonly onModuleSetting: (id: string, key: string, value: SettingValue) => void;
+  readonly onOpenSponsors: () => void;
 }
 
 const PRESET_LABEL: Record<Preset, MessageKey> = {
@@ -40,6 +42,7 @@ export function SettingsScreen({
   onChange,
   onToggleModule,
   onModuleSetting,
+  onOpenSponsors,
 }: SettingsScreenProps) {
   const t = (key: MessageKey, values?: Record<string, string | number>) =>
     translate(locale, key, values);
@@ -152,12 +155,7 @@ export function SettingsScreen({
       <div className="col-span-2">
         <Card title={t("about")}>
           <p className="m-0 text-text">{t("aboutText", { version: info.version })}</p>
-          <p className="m-0 text-text-soft">{t("sponsors")}</p>
-          {info.sponsorsUrl === null ? null : (
-            <span className="font-mono text-label tabular-nums text-accent-text">
-              {info.sponsorsUrl}
-            </span>
-          )}
+          <SponsorsLine text={t("sponsors")} url={info.sponsorsUrl} onOpen={onOpenSponsors} />
         </Card>
       </div>
     </div>

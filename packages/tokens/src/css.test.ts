@@ -35,6 +35,15 @@ describe("generated css", () => {
     expect(css).toContain("funnel-sans-latin-500-normal.woff2");
   });
 
+  it("declares the system monospace stack as the code font, without a font face", () => {
+    const css = renderTokensCss();
+    expect(css).toContain(
+      '--tc-font-code: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;',
+    );
+    expect(css).not.toContain("ui-monospace-latin");
+    expect(renderThemeCss()).toContain("--font-code: var(--tc-font-code);");
+  });
+
   it("resets the Tailwind namespaces so only tokens exist", () => {
     const css = renderThemeCss();
     for (const namespace of ["color", "font", "radius", "text", "tracking"]) {
