@@ -4,5 +4,5 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "*.ts", "../modules/*/ui"]
+  "include": ["src", "e2e", "*.ts", "../modules/*/ui"]
 }

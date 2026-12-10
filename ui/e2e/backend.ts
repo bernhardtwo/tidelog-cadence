@@ -1,0 +1,42 @@
+import type { Page } from "@playwright/test";
+import type { DayView } from "../src/day/view.ts";
+import type { AppInfo, AppSettings } from "../src/settings/model.ts";
+import type { ModuleInfo } from "../src/shell/backend.ts";
+import type { EditableTemplate } from "../src/templates/model.ts";
+
+export interface Scenario {
+  readonly day: DayView;
+  readonly settings: AppSettings;
+  readonly info: AppInfo;
+  readonly modules: readonly ModuleInfo[];
+  readonly template: EditableTemplate;
+}
+
+export async function mockBackend(page: Page, scenario: Scenario): Promise<void> {
+  await page.addInitScript((data: Scenario) => {
+    const state = { ...data };
+    const replies: Record<string, (args: Record<string, unknown>) => unknown> = {
+      day_view: () => state.day,
+      day_act: () => state.day,
+      settings_get: () => state.settings,
+      settings_save: (args) => args["settings"],
+      app_info: () => state.info,
+      list_modules: () => state.modules,
+      set_module_enabled: () => null,
+      set_module_setting: () => null,
+      template_get: () => state.template,
+      template_save: () => [],
+    };
+    Object.defineProperty(window, "__TAURI_INTERNALS__", {
+      value: {
+        invoke: (command: string, args: Record<string, unknown>) => {
+          const reply = replies[command];
+          return reply === undefined
+            ? Promise.reject(new Error(`unmocked command ${command}`))
+            : Promise.resolve(reply(args));
+        },
+        transformCallback: () => 0,
+      },
+    });
+  }, scenario);
+}
