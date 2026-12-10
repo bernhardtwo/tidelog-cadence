@@ -16,7 +16,6 @@ export interface BlockProps {
   readonly note?: string;
   readonly children?: ReactNode;
   readonly className?: string;
-  readonly height?: number;
 }
 
 function surface(state: BlockState, current: boolean, work: boolean): string {
@@ -49,21 +48,18 @@ export function Block({
   note,
   children,
   className,
-  height,
 }: BlockProps) {
-  const big = current && (state === "active" || state === "upcoming");
-  const accented = big && state === "active";
-  const grows = work && height !== undefined;
+  const now = current && (state === "active" || state === "upcoming");
+  const accented = now && state === "active";
   const range = `${formatClock(start)} - ${formatClock(end)} · ${formatDuration(end - start)}`;
   return (
     <li
       data-state={state}
       data-current={current ? "true" : undefined}
       data-work={work ? "true" : "false"}
-      style={grows ? { minHeight: height } : undefined}
       className={cx(
         "grid shrink-0 grid-cols-[80px_minmax(0,1fr)_auto] items-start gap-3 rounded-base border-2 transition-colors",
-        big ? "px-5 py-5" : "px-4 py-3",
+        "px-4 py-3",
         surface(state, current, work),
         className,
       )}
@@ -80,14 +76,13 @@ export function Block({
         <span className="flex min-w-0 items-center gap-2">
           <span
             className={cx(
-              "min-w-0 truncate font-display font-bold uppercase tracking-display",
-              big ? "text-display leading-display" : "text-heading leading-tight",
+              "min-w-0 truncate font-display font-bold text-heading uppercase leading-tight tracking-display",
               state === "skipped" && "line-through text-text-muted",
             )}
           >
             {name}
           </span>
-          {big && nowLabel !== undefined ? (
+          {now && nowLabel !== undefined ? (
             <Tag tone={accented ? "onAccent" : "now"}>{nowLabel}</Tag>
           ) : null}
         </span>
