@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-routine-import-pick"
+description = "Enables the routine_import_pick command without any pre-configured scope."
+commands.allow = ["routine_import_pick"]
+
+[[permission]]
+identifier = "deny-routine-import-pick"
+description = "Denies the routine_import_pick command without any pre-configured scope."
+commands.deny = ["routine_import_pick"]

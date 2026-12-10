@@ -30,7 +30,7 @@ export interface TemplateActivity {
   readonly id: string;
   readonly name: string;
   readonly color: string;
-  readonly work?: boolean;
+  readonly category?: "work" | "meal" | "rest" | "personal";
 }
 
 export interface EditableTemplate {
@@ -41,4 +41,19 @@ export interface EditableTemplate {
 export interface TemplateIssue {
   readonly location: string;
   readonly message: string;
+}
+
+export interface RoutineSummary {
+  readonly id: string;
+  readonly name: string;
+  readonly days: readonly Weekday[];
+  readonly blocks: number;
+}
+
+export interface ImportPreview {
+  readonly fileName: string;
+  readonly routines: readonly RoutineSummary[];
+  readonly replacedDays: readonly Weekday[];
+  readonly newActivities: readonly string[];
+  readonly issues: readonly TemplateIssue[];
 }

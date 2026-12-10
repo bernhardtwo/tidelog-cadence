@@ -1,6 +1,7 @@
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 
 use crate::activity::ActivityId;
 use crate::document::{is_default, is_true};
@@ -127,6 +128,8 @@ pub struct BlockTemplate {
     pub fullscreen_alarm: bool,
     #[serde(default, skip_serializing_if = "is_default")]
     pub mode: BlockMode,
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub extensions: Map<String, Value>,
 }
 
 const fn full_screen_by_default() -> bool {
@@ -144,6 +147,7 @@ impl Default for BlockTemplate {
             pushups_on_break: false,
             fullscreen_alarm: true,
             mode: BlockMode::Plain,
+            extensions: Map::new(),
         }
     }
 }
@@ -173,6 +177,17 @@ pub struct DayTemplate {
     #[serde(default = "default_cutoff", with = "clock_time")]
     pub day_cutoff: Minutes,
     pub blocks: Vec<BlockTemplate>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub routine: Option<RoutineTag>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RoutineTag {
+    pub id: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub extensions: Map<String, Value>,
 }
 
 const fn default_cutoff() -> Minutes {
@@ -185,6 +200,7 @@ impl Default for DayTemplate {
             day_start: time_of_day(8, 0),
             day_cutoff: default_cutoff(),
             blocks: Vec::new(),
+            routine: None,
         }
     }
 }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-routine-export"
+description = "Enables the routine_export command without any pre-configured scope."
+commands.allow = ["routine_export"]
+
+[[permission]]
+identifier = "deny-routine-export"
+description = "Denies the routine_export command without any pre-configured scope."
+commands.deny = ["routine_export"]

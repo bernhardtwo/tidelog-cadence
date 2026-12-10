@@ -19,5 +19,8 @@ export function countsAsWork(activity: TemplateActivity | undefined): boolean {
   if (activity === undefined) {
     return true;
   }
-  return activity.work ?? !(NON_WORK_ACTIVITIES as readonly string[]).includes(activity.id);
+  if (activity.category !== undefined) {
+    return activity.category === "work";
+  }
+  return !(NON_WORK_ACTIVITIES as readonly string[]).includes(activity.id);
 }

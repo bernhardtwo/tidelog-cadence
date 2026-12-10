@@ -86,6 +86,7 @@ fn weekday() -> DayTemplate {
             flexible_pomodoros("logic", 1),
             soft("reading", time_of_day(21, 0), 30),
         ],
+        ..Default::default()
     }
 }
 

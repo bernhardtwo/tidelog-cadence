@@ -1,7 +1,9 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use tauri::{AppHandle, Runtime};
 use tauri_plugin_autostart::ManagerExt as _;
+use tauri_plugin_dialog::DialogExt as _;
 use tauri_plugin_notification::NotificationExt as _;
 
 #[derive(Debug, thiserror::Error)]
@@ -21,10 +23,16 @@ pub trait Notifier: Send + Sync {
     fn notify(&self, title: &str, body: &str) -> Result<(), PlatformError>;
 }
 
+pub trait FilePicker: Send + Sync {
+    fn pick_open(&self) -> Option<PathBuf>;
+    fn pick_save(&self, suggested: &str) -> Option<PathBuf>;
+}
+
 #[derive(Clone)]
 pub struct Platform {
     pub login: Arc<dyn LoginItem>,
     pub notifier: Arc<dyn Notifier>,
+    pub files: Arc<dyn FilePicker>,
 }
 
 struct SystemLoginItem<R: Runtime>(AppHandle<R>);
@@ -62,10 +70,36 @@ impl<R: Runtime> Notifier for SystemNotifier<R> {
     }
 }
 
+const ROUTINE_FILTER: &str = "Tidelog routine";
+
+struct SystemFiles<R: Runtime>(AppHandle<R>);
+
+impl<R: Runtime> FilePicker for SystemFiles<R> {
+    fn pick_open(&self) -> Option<PathBuf> {
+        self.0
+            .dialog()
+            .file()
+            .add_filter(ROUTINE_FILTER, &["json"])
+            .blocking_pick_file()
+            .and_then(|path| path.into_path().ok())
+    }
+
+    fn pick_save(&self, suggested: &str) -> Option<PathBuf> {
+        self.0
+            .dialog()
+            .file()
+            .add_filter(ROUTINE_FILTER, &["json"])
+            .set_file_name(suggested)
+            .blocking_save_file()
+            .and_then(|path| path.into_path().ok())
+    }
+}
+
 #[must_use]
 pub fn system<R: Runtime>(app: &AppHandle<R>) -> Platform {
     Platform {
         login: Arc::new(SystemLoginItem(app.clone())),
         notifier: Arc::new(SystemNotifier(app.clone())),
+        files: Arc::new(SystemFiles(app.clone())),
     }
 }

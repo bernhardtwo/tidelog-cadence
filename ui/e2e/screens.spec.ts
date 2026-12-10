@@ -62,3 +62,29 @@ for (const scheme of ["dark", "light"] as const) {
     });
   }
 }
+
+for (const scheme of ["dark", "light"] as const) {
+  test(`templates-import in ${scheme}`, async ({ page }) => {
+    await mockBackend(page, {
+      ...scenario({ day: sampleDay() }, scheme),
+      routinePreview: {
+        fileName: "office.tidelog-routine.json",
+        routines: [
+          { id: "office", name: "Office days", days: ["mon", "tue", "wed"], blocks: 5 },
+          { id: "weekend", name: "Weekend", days: ["sat", "sun"], blocks: 3 },
+        ],
+        replacedDays: ["mon", "tue", "wed", "sat"],
+        newActivities: ["Errands", "Garden"],
+        issues: [],
+      },
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/#/templates");
+    await page.getByRole("button", { name: "Import routine" }).click();
+    await expect(
+      page.getByRole("region", { name: "Import office.tidelog-routine.json" }),
+    ).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: shotPath("foundations", "templates-import", scheme) });
+  });
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-routine-import-cancel"
+description = "Enables the routine_import_cancel command without any pre-configured scope."
+commands.allow = ["routine_import_cancel"]
+
+[[permission]]
+identifier = "deny-routine-import-cancel"
+description = "Denies the routine_import_cancel command without any pre-configured scope."
+commands.deny = ["routine_import_cancel"]

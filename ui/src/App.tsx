@@ -20,7 +20,14 @@ import { ModuleScreen } from "./shell/ModuleScreen.tsx";
 import { isMac, shortcutTarget } from "./shell/shortcuts.ts";
 import { TopBar } from "./shell/TopBar.tsx";
 import { useRoute } from "./shell/useRoute.ts";
-import { getTemplate, saveTemplate } from "./templates/backend.ts";
+import {
+  cancelRoutineImport,
+  confirmRoutineImport,
+  exportRoutines,
+  getTemplate,
+  pickRoutineImport,
+  saveTemplate,
+} from "./templates/backend.ts";
 import type { EditableTemplate } from "./templates/model.ts";
 import { TemplatesScreen } from "./templates/TemplatesScreen.tsx";
 
@@ -30,6 +37,7 @@ export function App() {
   const [settings, info, updateSettings] = useSettings();
   const [modules, setModules] = useState<readonly ModuleInfo[]>([]);
   const [template, setTemplate] = useState<EditableTemplate | null>(null);
+  const [templateRevision, setTemplateRevision] = useState(0);
   const [launchAtLogin, setLaunchAtLogin] = useState(false);
   const [summoned, setSummoned] = useState(0);
   useEffect(() => {
@@ -124,7 +132,25 @@ export function App() {
           )
         ) : route.kind === "templates" ? (
           template === null ? null : (
-            <TemplatesScreen locale={locale} saved={template} onSave={saveDraft} />
+            <TemplatesScreen
+              key={templateRevision}
+              locale={locale}
+              saved={template}
+              onSave={saveDraft}
+              transfer={{
+                actions: {
+                  pick: pickRoutineImport,
+                  confirm: confirmRoutineImport,
+                  cancel: cancelRoutineImport,
+                  export: exportRoutines,
+                },
+                onImported: () =>
+                  void getTemplate().then((next) => {
+                    setTemplate(next);
+                    setTemplateRevision((revision) => revision + 1);
+                  }),
+              }}
+            />
           )
         ) : day === null ? null : route.kind === "focus" ? (
           <FocusScreen day={day} locale={locale} onAction={dispatch} onExit={exitFocus} />

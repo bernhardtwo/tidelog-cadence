@@ -6,6 +6,7 @@ mod error;
 mod modules;
 pub mod platform;
 mod platform_commands;
+pub mod routines;
 pub mod startup;
 pub mod tray;
 
@@ -51,6 +52,10 @@ pub fn builder<R: Runtime>(
         core_commands::settings_save,
         core_commands::template_get,
         core_commands::template_save,
+        routines::routine_import_pick,
+        routines::routine_import_confirm,
+        routines::routine_import_cancel,
+        routines::routine_export,
         platform_commands::autostart_get,
         platform_commands::autostart_set,
         day_commands::day_view,
@@ -64,6 +69,7 @@ pub fn builder<R: Runtime>(
         .manage(opener)
         .manage(documents)
         .manage(day)
+        .manage(routines::PendingImport::default())
         .setup(move |app| {
             app.manage(platform(app.handle()));
             day::start_ticker(app.handle());
@@ -83,6 +89,7 @@ pub fn run() -> Result<(), AppError> {
     let base = tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();

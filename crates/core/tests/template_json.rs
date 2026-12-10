@@ -194,7 +194,7 @@ fn serialization_writes_the_schema_version_and_omits_free_days() {
         id: "a".into(),
         name: "A".into(),
         color: "#000000".into(),
-        work: None,
+        category: None,
     });
     *document.week.day_mut(Weekday::Sunday) = Some(DayTemplate {
         day_start: time_of_day(10, 0),

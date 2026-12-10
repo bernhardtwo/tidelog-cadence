@@ -16,7 +16,7 @@ use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder};
 use tauri::webview::InvokeRequest;
 use tauri::{App, Manager, WebviewWindow, WebviewWindowBuilder};
-use tidelog_cadence_lib::platform::{LoginItem, Notifier, Platform, PlatformError};
+use tidelog_cadence_lib::platform::{FilePicker, LoginItem, Notifier, Platform, PlatformError};
 
 pub const LOCAL: &str = "tauri://localhost";
 
@@ -51,10 +51,29 @@ impl Notifier for FakeNotifier {
     }
 }
 
+#[derive(Default)]
+pub struct FakeFiles {
+    pub open: Mutex<Option<PathBuf>>,
+    pub save: Mutex<Option<PathBuf>>,
+    pub suggested: Mutex<Vec<String>>,
+}
+
+impl FilePicker for FakeFiles {
+    fn pick_open(&self) -> Option<PathBuf> {
+        self.open.lock().unwrap().clone()
+    }
+
+    fn pick_save(&self, suggested: &str) -> Option<PathBuf> {
+        self.suggested.lock().unwrap().push(suggested.to_owned());
+        self.save.lock().unwrap().clone()
+    }
+}
+
 #[derive(Clone)]
 pub struct Fakes {
     pub login: Arc<FakeLoginItem>,
     pub notifier: Arc<FakeNotifier>,
+    pub files: Arc<FakeFiles>,
     pub backends: HostBackends,
 }
 
@@ -63,6 +82,7 @@ impl Default for Fakes {
         Self {
             login: Arc::default(),
             notifier: Arc::default(),
+            files: Arc::default(),
             backends: HostBackends::fake(),
         }
     }
@@ -73,6 +93,7 @@ impl Fakes {
         Platform {
             login: self.login.clone(),
             notifier: self.notifier.clone(),
+            files: self.files.clone(),
         }
     }
 }

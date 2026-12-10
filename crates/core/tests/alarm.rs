@@ -56,6 +56,7 @@ fn weekday() -> DayTemplate {
             flexible("french", 55),
             soft("reading", time_of_day(21, 0), 30),
         ],
+        ..Default::default()
     }
 }
 

@@ -3,6 +3,7 @@ use cadence_manifest::ManifestError;
 
 use crate::documents::DocumentsError;
 use crate::platform::PlatformError;
+use crate::routines::RoutineFileError;
 use serde::Serialize;
 
 #[derive(Debug, thiserror::Error)]
@@ -23,6 +24,8 @@ pub enum AppError {
     Platform(#[from] PlatformError),
     #[error(transparent)]
     Open(#[from] OpenError),
+    #[error(transparent)]
+    Routines(#[from] RoutineFileError),
 }
 
 impl Serialize for AppError {

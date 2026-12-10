@@ -21,12 +21,17 @@ import {
   WEEKDAYS,
   type Weekday,
 } from "./model.ts";
+import { RoutineTransfer, type RoutineTransferActions } from "./RoutineTransfer.tsx";
 import { countsAsWork } from "./work.ts";
 
 export interface TemplatesScreenProps {
   readonly locale: Locale;
   readonly saved: EditableTemplate;
   readonly onSave: (template: EditableTemplate) => Promise<readonly TemplateIssue[]>;
+  readonly transfer?: {
+    readonly actions: RoutineTransferActions;
+    readonly onImported: () => void;
+  };
 }
 
 const KINDS: readonly { readonly value: TemplateBlock["kind"]; readonly key: MessageKey }[] = [
@@ -125,7 +130,7 @@ function BlockForm({
           <NumberField
             label={t("longBreakEvery")}
             value={plan.longBreakEvery}
-            min={1}
+            min={0}
             max={12}
             onCommit={(longBreakEvery) =>
               onChange({ ...block, pomodoro: { ...plan, longBreakEvery } })
@@ -147,7 +152,7 @@ function BlockForm({
   );
 }
 
-export function TemplatesScreen({ locale, saved, onSave }: TemplatesScreenProps) {
+export function TemplatesScreen({ locale, saved, onSave, transfer }: TemplatesScreenProps) {
   const t = (key: MessageKey, values?: Record<string, string | number>) =>
     translate(locale, key, values);
   const [draft, setDraft] = useState(saved);
@@ -205,6 +210,14 @@ export function TemplatesScreen({ locale, saved, onSave }: TemplatesScreenProps)
           </Button>
         </span>
       </div>
+      {transfer === undefined ? null : (
+        <RoutineTransfer
+          locale={locale}
+          disabled={dirty}
+          actions={transfer.actions}
+          onImported={transfer.onImported}
+        />
+      )}
       {issues !== null && issues.length > 0 ? (
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
           {issues.map((issue) => (

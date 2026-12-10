@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import type { DayView } from "../src/day/view.ts";
 import type { AppInfo, AppSettings } from "../src/settings/model.ts";
 import type { ModuleInfo } from "../src/shell/backend.ts";
-import type { EditableTemplate } from "../src/templates/model.ts";
+import type { EditableTemplate, ImportPreview } from "../src/templates/model.ts";
 
 export type ModuleReplies = Record<string, unknown>;
 
@@ -12,6 +12,7 @@ export interface Scenario {
   readonly info: AppInfo;
   readonly modules: readonly ModuleInfo[];
   readonly template: EditableTemplate;
+  readonly routinePreview?: ImportPreview;
   readonly moduleReplies?: ModuleReplies;
   readonly channelMessages?: Record<string, readonly unknown[]>;
 }
@@ -30,6 +31,10 @@ export async function mockBackend(page: Page, scenario: Scenario): Promise<void>
       set_module_setting: () => null,
       template_get: () => state.template,
       template_save: () => [],
+      routine_import_pick: () => state.routinePreview ?? null,
+      routine_import_confirm: () => [],
+      routine_import_cancel: () => null,
+      routine_export: () => "routines.tidelog-routine.json",
       autostart_get: () => false,
       autostart_set: () => null,
     };

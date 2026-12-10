@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 use std::fmt;
 
 use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{Map, Value};
 
 use crate::activity::{Activity, ActivityId};
 use crate::block::{BlockKind, BlockTemplate, DayTemplate, WeekTemplate};
@@ -17,6 +18,7 @@ const WORKDAYS: usize = 5;
 pub struct TemplateDocument {
     pub activities: Vec<Activity>,
     pub week: WeekTemplate,
+    pub routine_extensions: Map<String, Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -107,9 +109,12 @@ fn describe_issues(issues: &[ValidationIssue]) -> String {
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase")]
 struct TemplateBody {
     activities: Vec<Activity>,
     week: WeekBody,
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    routine_extensions: Map<String, Value>,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -221,6 +226,7 @@ pub fn parse_template(text: &str) -> Result<TemplateDocument, TemplateError> {
     Ok(TemplateDocument {
         activities: body.activities,
         week: body.week.into_week(),
+        routine_extensions: body.routine_extensions,
     })
 }
 
@@ -228,6 +234,7 @@ pub fn serialize_template(template: &TemplateDocument) -> Result<String, Documen
     let body = TemplateBody {
         activities: template.activities.clone(),
         week: WeekBody::from_week(&template.week),
+        routine_extensions: template.routine_extensions.clone(),
     };
     document::serialize(&body, TEMPLATE_VERSION)
 }

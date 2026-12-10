@@ -10,6 +10,7 @@ pub mod planner;
 pub mod pomodoro;
 pub mod progress_json;
 pub mod restore;
+pub mod routine;
 pub mod settings_json;
 pub mod summary;
 pub mod template_json;

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tidelog:routine:v1",
+  "title": "Tidelog routine file, version 1",
+  "type": "object",
+  "required": ["format", "version", "routines"],
+  "properties": {
+    "format": { "const": "tidelog-routine" },
+    "version": { "const": 1 },
+    "routines": { "type": "array", "items": { "$ref": "#/$defs/routine" } }
+  },
+  "$defs": {
+    "time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "weekday": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
+    "routine": {
+      "type": "object",
+      "required": ["id", "name", "days", "blocks"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "days": { "type": "array", "items": { "$ref": "#/$defs/weekday" }, "uniqueItems": true },
+        "dayStart": { "$ref": "#/$defs/time" },
+        "dayEnd": { "$ref": "#/$defs/time" },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" } }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["name", "category", "placement"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "category": { "enum": ["work", "meal", "rest", "personal"] },
+        "placement": { "enum": ["fixed", "flexible", "soft"] },
+        "start": { "$ref": "#/$defs/time" },
+        "end": { "$ref": "#/$defs/time" },
+        "minutes": { "type": "integer", "minimum": 1 },
+        "activity": { "type": "string", "minLength": 1 },
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "pomodoro": { "$ref": "#/$defs/pomodoro" },
+        "x-cadence": {
+          "type": "object",
+          "properties": {
+            "mode": { "enum": ["plain", "study", "review"] },
+            "pushupsOnBreak": { "type": "boolean" },
+            "fullscreenAlarm": { "type": "boolean" }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "placement": { "enum": ["fixed", "soft"] } } },
+          "then": { "required": ["start"] }
+        },
+        {
+          "anyOf": [
+            { "required": ["minutes"] },
+            { "required": ["start", "end"] },
+            { "required": ["pomodoro"], "properties": { "pomodoro": { "required": ["count"] } } }
+          ]
+        }
+      ]
+    },
+    "pomodoro": {
+      "type": "object",
+      "required": ["focusMinutes", "breakMinutes"],
+      "properties": {
+        "focusMinutes": { "type": "integer", "minimum": 1 },
+        "breakMinutes": { "type": "integer", "minimum": 0 },
+        "longBreakMinutes": { "type": "integer", "minimum": 0 },
+        "longBreakEvery": { "type": "integer", "minimum": 0 },
+        "count": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

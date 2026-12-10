@@ -41,7 +41,7 @@ deny = [
   { crate = "native-tls", reason = "TLS goes through rustls" },
   { crate = "tauri-plugin-shell", reason = "no shell" },
   { crate = "tauri-plugin-http", reason = "network goes through the core client" },
-  { crate = "tauri-plugin-fs", reason = "modules write through ModuleStore" },
+  { crate = "tauri-plugin-fs", wrappers = ["tauri-plugin-dialog"], reason = "modules write through ModuleStore; only the dialog plugin may pull it in, and it is never registered" },
 ]
 
 [sources]

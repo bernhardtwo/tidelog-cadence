@@ -72,6 +72,7 @@ fn weekday() -> DayTemplate {
             flexible_pomodoros("logic", 1),
             soft("reading", time_of_day(21, 0), 30),
         ],
+        ..Default::default()
     }
 }
 
@@ -476,6 +477,7 @@ fn an_active_block_that_will_end_after_the_cutoff_is_flagged_not_marked_does_not
         day_start: time_of_day(9, 0),
         day_cutoff: time_of_day(23, 0),
         blocks: vec![flexible("late", 60), flexible("after", 15)],
+        ..Default::default()
     };
     let mut progress = DayProgress::default();
     progress.block_mut(0).actual_start = Some(time_of_day(22, 30));
@@ -501,6 +503,7 @@ fn an_active_block_that_ends_in_time_is_not_flagged() {
         day_start: time_of_day(9, 0),
         day_cutoff: time_of_day(23, 0),
         blocks: vec![flexible("late", 60), flexible("after", 15)],
+        ..Default::default()
     };
     let mut progress = DayProgress::default();
     progress.block_mut(0).actual_start = Some(time_of_day(21, 0));

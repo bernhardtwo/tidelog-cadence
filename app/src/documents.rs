@@ -41,6 +41,12 @@ pub struct WeekDays {
 pub struct EditableTemplate {
     pub activities: Vec<Activity>,
     pub days: WeekDays,
+    #[serde(
+        rename = "routineExtensions",
+        default,
+        skip_serializing_if = "serde_json::Map::is_empty"
+    )]
+    pub routine_extensions: serde_json::Map<String, serde_json::Value>,
 }
 
 impl From<TemplateDocument> for EditableTemplate {
@@ -48,6 +54,7 @@ impl From<TemplateDocument> for EditableTemplate {
         let [mon, tue, wed, thu, fri, sat, sun] = document.week.days;
         Self {
             activities: document.activities,
+            routine_extensions: document.routine_extensions,
             days: WeekDays {
                 mon,
                 tue,
@@ -77,6 +84,7 @@ impl From<EditableTemplate> for TemplateDocument {
             week: WeekTemplate {
                 days: [mon, tue, wed, thu, fri, sat, sun],
             },
+            routine_extensions: editable.routine_extensions,
         }
     }
 }
@@ -129,8 +137,14 @@ impl Documents {
         &self,
         editable: EditableTemplate,
     ) -> Result<Vec<TemplateIssue>, DocumentsError> {
-        let document = TemplateDocument::from(editable);
-        let issues: Vec<TemplateIssue> = validate(&document)
+        self.save_document(&TemplateDocument::from(editable))
+    }
+
+    pub fn save_document(
+        &self,
+        document: &TemplateDocument,
+    ) -> Result<Vec<TemplateIssue>, DocumentsError> {
+        let issues: Vec<TemplateIssue> = validate(document)
             .into_iter()
             .map(|issue| TemplateIssue {
                 location: issue.location,
@@ -139,7 +153,7 @@ impl Documents {
             .collect();
         if issues.is_empty() {
             self.store
-                .write(TEMPLATE_FILE, serialize_template(&document)?.as_bytes())?;
+                .write(TEMPLATE_FILE, serialize_template(document)?.as_bytes())?;
         }
         Ok(issues)
     }
