@@ -16,6 +16,7 @@
     "@tidelog-cadence/module-api": "workspace:*",
     "@tidelog-cadence/ui-kit": "workspace:*",
     "@xterm/addon-fit": "0.11.0",
+    "@xterm/addon-webgl": "0.19.0",
     "@xterm/xterm": "6.0.0"
   },
   "devDependencies": {
@@ -25,7 +26,7 @@
     "jsdom": "31.0.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "vitest": "5.1.2",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }

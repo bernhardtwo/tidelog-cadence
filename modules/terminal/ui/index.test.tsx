@@ -15,7 +15,16 @@ const fakes = vi.hoisted(() => {
       this.options = { ...options };
       fakes.terminals.push(this);
     }
-    loadAddon() {}
+    addons: unknown[] = [];
+    loadAddon(addon: unknown) {
+      if (addon instanceof fakes.FakeWebgl && this.opened === null) {
+        throw new Error("webgl before open");
+      }
+      if (addon instanceof fakes.FakeWebgl && fakes.webglFails) {
+        throw new Error("no webgl");
+      }
+      this.addons.push(addon);
+    }
     open(element: HTMLElement) {
       this.opened = element;
     }
@@ -38,7 +47,10 @@ const fakes = vi.hoisted(() => {
       return this.written.join("");
     }
   }
-  return { terminals: [] as FakeTerminal[], FakeTerminal };
+  class FakeWebgl {
+    dispose() {}
+  }
+  return { terminals: [] as FakeTerminal[], FakeTerminal, FakeWebgl, webglFails: false };
 });
 
 vi.mock("@xterm/xterm", () => ({ Terminal: fakes.FakeTerminal }));
@@ -47,6 +59,7 @@ vi.mock("@xterm/addon-fit", () => ({
     fit() {}
   },
 }));
+vi.mock("@xterm/addon-webgl", () => ({ WebglAddon: fakes.FakeWebgl }));
 vi.mock("@xterm/xterm/css/xterm.css", () => ({}));
 
 const { SessionStore, TerminalPanel } = await import("./index.tsx");
@@ -102,6 +115,7 @@ function encoded(text: string): string {
 
 beforeEach(() => {
   fakes.terminals.length = 0;
+  fakes.webglFails = false;
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -130,6 +144,24 @@ describe("Terminal", () => {
     expect(terminal?.opened).not.toBeNull();
     act(() => fake.handlers[0]?.({ kind: "output", data: encoded("héllo\r\n") }));
     expect(terminal?.text()).toContain("héllo");
+  });
+
+  it("draws with the WebGL renderer so the page needs no inline styles", async () => {
+    show(backend());
+    await screen.findByRole("tab", { name: /Shell 1/ });
+    expect(fakes.terminals[0]?.addons.some((addon) => addon instanceof fakes.FakeWebgl)).toBe(true);
+  });
+
+  it("keeps the default renderer when WebGL is not available", async () => {
+    fakes.webglFails = true;
+    const fake = backend();
+    show(fake);
+    await screen.findByRole("tab", { name: /Shell 1/ });
+    expect(fakes.terminals[0]?.addons.some((addon) => addon instanceof fakes.FakeWebgl)).toBe(
+      false,
+    );
+    act(() => fake.handlers[0]?.({ kind: "output", data: encoded("ok") }));
+    expect(fakes.terminals[0]?.text()).toContain("ok");
   });
 
   it("sends keystrokes and size changes to its session", async () => {

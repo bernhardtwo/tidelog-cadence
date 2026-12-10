@@ -7,6 +7,7 @@ import type {
 } from "@tidelog-cadence/module-api";
 import { Button, cx, Label } from "@tidelog-cadence/ui-kit";
 import { FitAddon } from "@xterm/addon-fit";
+import { WebglAddon } from "@xterm/addon-webgl";
 import { Terminal } from "@xterm/xterm";
 import { useCallback, useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { terminalFont, terminalTheme } from "./theme.ts";
@@ -128,6 +129,15 @@ export class SessionStore {
   }
 }
 
+function drawWithWebgl(terminal: Terminal): boolean {
+  try {
+    terminal.loadAddon(new WebglAddon());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function bytes(data: string): Uint8Array {
   return Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
 }
@@ -163,6 +173,7 @@ function openSession(
   });
   panel?.replaceChildren(host);
   terminal.open(host);
+  drawWithWebgl(terminal);
   fit.fit();
   terminal.focus();
   const receive = (message: SessionMessage) => {
