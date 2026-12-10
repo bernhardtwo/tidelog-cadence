@@ -156,6 +156,30 @@ describe("Study", () => {
     );
   });
 
+  it("takes a key pressed as soon as the card or its answer is drawn", async () => {
+    const invoke = backend([QUESTION, null]);
+    show(invoke);
+    const pressed = new Set<string>();
+    const observer = new MutationObserver(() => {
+      if (!pressed.has(" ") && document.body.textContent?.includes("DNS port")) {
+        pressed.add(" ");
+        fireEvent.keyDown(window, { key: " " });
+      }
+      if (!pressed.has("3") && document.body.textContent?.includes("53")) {
+        pressed.add("3");
+        fireEvent.keyDown(window, { key: "3" });
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    await startReview();
+    await screen.findByText("All done");
+    observer.disconnect();
+    expect(invoke).toHaveBeenCalledWith(
+      "grade_card",
+      expect.objectContaining({ id: "q1", rating: 3 }),
+    );
+  });
+
   it("checks a typed answer and marks it wrong", async () => {
     const invoke = backend([TYPED]);
     show(invoke);

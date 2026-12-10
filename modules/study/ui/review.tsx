@@ -1,6 +1,14 @@
 import type { Locale, ModuleInvoke } from "@tidelog-cadence/module-api";
 import { Button, Card, cx, Label } from "@tidelog-cadence/ui-kit";
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { type CardView, GAP, type Graded, type Revealed, today } from "./api.ts";
 import { formatInterval } from "./interval.ts";
 import type { Text } from "./text.ts";
@@ -119,27 +127,29 @@ export function Review({ invoke, text, locale, deck, onBack }: ReviewProps) {
     });
   };
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
-        return;
-      }
-      if (event.key === " " || event.key === "Enter") {
-        if (revealed === null) {
-          event.preventDefault();
-          void reveal();
-        }
-        return;
-      }
-      const rating = RATINGS.find((value) => String(value) === event.key);
-      if (rating !== undefined && revealed !== null) {
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+      return;
+    }
+    if (event.key === " " || event.key === "Enter") {
+      if (revealed === null) {
         event.preventDefault();
-        void grade(rating);
+        void reveal();
       }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, reveal, grade]);
+      return;
+    }
+    const rating = RATINGS.find((value) => String(value) === event.key);
+    if (rating !== undefined && revealed !== null) {
+      event.preventDefault();
+      void grade(rating);
+    }
+  });
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKey(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
 
   const header = (
     <div className="flex items-center gap-4">
