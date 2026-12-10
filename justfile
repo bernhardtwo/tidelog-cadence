@@ -17,6 +17,7 @@ lint:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo xtask check-text
     pnpm exec biome check
+    pnpm --filter @tidelog-cadence/tokens lint-tokens
     pnpm typecheck
 
 test:

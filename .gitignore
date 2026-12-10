@@ -8,3 +8,4 @@ playwright-report/
 .serena/
 .DS_Store
 *.tsbuildinfo
+.claude/

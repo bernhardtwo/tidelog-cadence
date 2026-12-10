@@ -1,0 +1,146 @@
+@font-face {
+  font-family: "Funnel Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/funnel-display-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/archivo-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/archivo-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/archivo-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Funnel Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/funnel-sans-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Funnel Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/funnel-sans-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --tc-font-display: "Funnel Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tc-font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tc-font-mono: "Funnel Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tc-type-timer: 112px;
+  --tc-type-display: 40px;
+  --tc-type-title: 24px;
+  --tc-type-heading: 20px;
+  --tc-type-body: 15px;
+  --tc-type-label: 13px;
+  --tc-type-caption: 12px;
+  --tc-tracking-display: -0.02em;
+  --tc-tracking-display-large: -0.03em;
+  --tc-tracking-label: 0.08em;
+  --tc-tracking-mono: 0.04em;
+  --tc-leading-display: 1.02;
+  --tc-leading-tight: 1.2;
+  --tc-leading-body: 1.45;
+  --tc-space-1: 4px;
+  --tc-space-2: 8px;
+  --tc-space-3: 12px;
+  --tc-space-4: 16px;
+  --tc-space-5: 20px;
+  --tc-space-6: 24px;
+  --tc-space-8: 32px;
+  --tc-space-10: 40px;
+  --tc-radius-base: 4px;
+  --tc-radius-pill: 999px;
+  --tc-stroke-outline: 2px;
+  --tc-size-button-large: 64px;
+  --tc-size-button-medium: 52px;
+  --tc-size-touch-target: 44px;
+  --tc-size-top-bar: 72px;
+  --tc-size-side-column: 360px;
+  --tc-size-current-block-min-height: 240px;
+  --tc-size-current-block-max-height: 320px;
+  --tc-size-overrun-stripe: 6px;
+  --tc-size-overrun-stripe-hatched: 10px;
+  --tc-size-block-min-height: 56px;
+  --tc-size-day-chip: 36px;
+  --tc-size-form-label-width: 96px;
+  --tc-size-template-list-width: 200px;
+  --tc-size-template-preview-width: 240px;
+  --tc-size-settings-width: 460px;
+  --tc-motion-duration: 200ms;
+  --tc-motion-easing: ease-out;
+  --tc-pressed-opacity: 0.7;
+  --tc-disabled-opacity: 0.4;
+  --tc-focus-width: 3px;
+  --tc-focus-offset: 3px;
+  --tc-bg: #0B0B0B;
+  --tc-surface: #1A1A19;
+  --tc-surface-muted: #2A2A28;
+  --tc-line: #3A3A37;
+  --tc-text: #F2F0EA;
+  --tc-text-soft: #B5B2AA;
+  --tc-text-muted: #93918A;
+  --tc-alert: #FF6B3D;
+  --tc-ok: #37B26B;
+  --tc-caution: #E0A13B;
+  --tc-field: #676755;
+  --tc-accent: #3FE0C5;
+  --tc-accent-water: #1FC2A7;
+  --tc-on-accent: #0B0B0B;
+  --tc-on-accent-muted: #1D564C;
+  --tc-accent-text: #3FE0C5;
+  --tc-focus: #3FE0C5;
+  --tc-overrun: #0B0B0B;
+}
+
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --tc-bg: #F2F0EA;
+  --tc-surface: #E3DFD5;
+  --tc-surface-muted: #D8D4C9;
+  --tc-line: #C9C5BA;
+  --tc-text: #0B0B0B;
+  --tc-text-soft: #4A4840;
+  --tc-text-muted: #5C594F;
+  --tc-alert: #A4350C;
+  --tc-ok: #19663B;
+  --tc-caution: #7C5200;
+  --tc-field: #837F60;
+  --tc-accent: #3FE0C5;
+  --tc-accent-water: #1FC2A7;
+  --tc-on-accent: #0B0B0B;
+  --tc-on-accent-muted: #1D564C;
+  --tc-accent-text: #0B0B0B;
+  --tc-focus: #0B0B0B;
+  --tc-overrun: #0B0B0B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tc-motion-duration: 0ms;
+  }
+}
