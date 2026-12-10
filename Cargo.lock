@@ -385,6 +385,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "cadence-day"
+version = "0.1.0"
+dependencies = [
+ "cadence-core",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "cadence-host"
 version = "0.1.0"
 dependencies = [
@@ -4173,6 +4184,7 @@ name = "tidelog-cadence"
 version = "0.1.0"
 dependencies = [
  "cadence-core",
+ "cadence-day",
  "cadence-host",
  "cadence-manifest",
  "cadence-module-example",

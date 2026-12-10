@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["app", "crates/core", "crates/host", "crates/manifest", "modules/example/crate", "xtask"]
+members = ["app", "crates/core", "crates/day", "crates/host", "crates/manifest", "modules/example/crate", "xtask"]
 
 [workspace.package]
 edition = "2024"
@@ -28,6 +28,7 @@ needless_pass_by_value = "allow"
 
 [workspace.dependencies]
 cadence-core = { path = "crates/core" }
+cadence-day = { path = "crates/day" }
 cadence-host = { path = "crates/host" }
 jiff = "1.1.1"
 cadence-manifest = { path = "crates/manifest" }

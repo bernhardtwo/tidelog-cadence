@@ -1,4 +1,6 @@
 mod core_commands;
+pub mod day;
+mod day_commands;
 pub mod documents;
 mod error;
 mod modules;
@@ -33,6 +35,7 @@ pub fn builder<R: Runtime>(
     platform: impl FnOnce(&AppHandle<R>) -> Platform + Send + 'static,
 ) -> Result<tauri::Builder<R>, AppError> {
     let documents = Documents::new(&profile);
+    let day = day::Day::new(&profile, &documents);
     let host = ModuleHost::new(profile, manifests()?);
     let mut builder = builder.invoke_handler(tauri::generate_handler![
         modules::list_modules,
@@ -45,15 +48,22 @@ pub fn builder<R: Runtime>(
         core_commands::template_save,
         platform_commands::autostart_get,
         platform_commands::autostart_set,
+        day_commands::day_view,
+        day_commands::day_act,
     ]);
     for plugin in generated::plugins::<R>(&host)? {
         builder = builder.plugin(plugin);
     }
-    Ok(builder.manage(host).manage(documents).setup(move |app| {
-        app.manage(platform(app.handle()));
-        app.state::<ModuleHost>().restore(app.handle())?;
-        Ok(())
-    }))
+    Ok(builder
+        .manage(host)
+        .manage(documents)
+        .manage(day)
+        .setup(move |app| {
+            app.manage(platform(app.handle()));
+            day::start_ticker(app.handle());
+            app.state::<ModuleHost>().restore(app.handle())?;
+            Ok(())
+        }))
 }
 
 pub fn run() -> Result<(), AppError> {

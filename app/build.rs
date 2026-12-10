@@ -13,6 +13,8 @@ const APP_COMMANDS: &[&str] = &[
     "template_save",
     "autostart_get",
     "autostart_set",
+    "day_view",
+    "day_act",
 ];
 
 fn main() {

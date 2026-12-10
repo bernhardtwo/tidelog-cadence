@@ -12,6 +12,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [dependencies]
 cadence-core.workspace = true
+cadence-day.workspace = true
 cadence-host.workspace = true
 cadence-manifest.workspace = true
 serde.workspace = true

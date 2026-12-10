@@ -2,6 +2,7 @@ use cadence_core::settings_json::AppSettings;
 use serde::Serialize;
 use tauri::State;
 
+use crate::day::{Day, apply_settings};
 use crate::documents::{Documents, EditableTemplate, TemplateIssue};
 use crate::error::AppError;
 
@@ -28,9 +29,11 @@ pub fn settings_get(documents: State<'_, Documents>) -> Result<AppSettings, AppE
 #[tauri::command]
 pub fn settings_save(
     documents: State<'_, Documents>,
+    day: State<'_, Day>,
     settings: AppSettings,
 ) -> Result<AppSettings, AppError> {
     documents.save_settings(&settings)?;
+    day.with(|controller| apply_settings(controller, &settings));
     Ok(settings)
 }
 
@@ -42,7 +45,13 @@ pub fn template_get(documents: State<'_, Documents>) -> Result<EditableTemplate,
 #[tauri::command]
 pub fn template_save(
     documents: State<'_, Documents>,
+    day: State<'_, Day>,
     template: EditableTemplate,
 ) -> Result<Vec<TemplateIssue>, AppError> {
-    Ok(documents.save_template(template)?)
+    let issues = documents.save_template(template)?;
+    if issues.is_empty() {
+        let document = documents.template()?;
+        day.with(|controller| controller.set_document(Some(document), None));
+    }
+    Ok(issues)
 }
