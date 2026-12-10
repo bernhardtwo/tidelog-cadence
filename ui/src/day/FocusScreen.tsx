@@ -1,6 +1,6 @@
 import type { Locale } from "@tidelog-cadence/module-api";
 import { Button, formatClock, formatDuration, Label, Timer } from "@tidelog-cadence/ui-kit";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { translate } from "../i18n.ts";
 import type { DayAction } from "./backend.ts";
 import { focusKey } from "./keys.ts";
@@ -16,22 +16,23 @@ export interface FocusScreenProps {
 }
 
 export function FocusScreen({ day, locale, onAction, onExit }: FocusScreenProps) {
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    const action = focusKey(event.key, day);
+    if (action === null) {
+      return;
+    }
+    event.preventDefault();
+    if (action === "exit") {
+      onExit();
+    } else {
+      onAction(action);
+    }
+  });
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const action = focusKey(event.key, day);
-      if (action === null) {
-        return;
-      }
-      event.preventDefault();
-      if (action === "exit") {
-        onExit();
-      } else {
-        onAction(action);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [day, onAction, onExit]);
+    const listener = (event: KeyboardEvent) => onKey(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
   const clock = focusClock(day);
   const current = day.current;
   const pomodoro = current?.pomodoro ?? null;
