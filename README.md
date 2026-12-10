@@ -1,5 +1,7 @@
 # Tidelog Cadence
 
+> Pre-release version, ahead of the January 2027 launch.
+
 Tidelog Cadence structures your day into blocks. Each block can carry alarms, pomodoro cycles and
 movement breaks, so the rhythm of work and rest is planned once and then simply followed. It is the
 open source rewrite of Cadence in Rust with Tauri 2, wearing the Tidelog visual identity.
