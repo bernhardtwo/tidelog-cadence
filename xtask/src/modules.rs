@@ -24,6 +24,7 @@ pub const MODULE_EXTRA_DEPENDENCIES: &[(&str, &[&str])] = &[
     ("french", &["cadence-module-study"]),
     ("spotify", &["base64", "getrandom", "sha2"]),
     ("study", &["rusqlite"]),
+    ("terminal", &["cadence-terminal-protocol"]),
 ];
 
 #[derive(Debug, thiserror::Error)]
@@ -302,6 +303,13 @@ pub fn check_module_dependencies(module: &DiscoveredModule) -> Result<Vec<String
     }
     if manifest.contains_key("target") {
         report.push(format!("  {id} declares target specific dependencies"));
+    }
+    for name in ["clippy.toml", ".clippy.toml"] {
+        if module.crate_dir().join(name).exists() {
+            report.push(format!(
+                "  {id} has its own {name}; module crates use modules/clippy.toml"
+            ));
+        }
     }
     if enables_test_support(&manifest) {
         report.push(format!(

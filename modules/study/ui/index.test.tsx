@@ -67,7 +67,9 @@ function backend(cards: (CardView | null)[]) {
 }
 
 function show(invoke: ReturnType<typeof backend>, locale: "en" | "es" = "en") {
-  render(<Study invoke={invoke as never} locale={locale} summoned={0} />);
+  render(
+    <Study invoke={invoke as never} channel={vi.fn() as never} locale={locale} summoned={0} />,
+  );
 }
 
 async function startReview() {

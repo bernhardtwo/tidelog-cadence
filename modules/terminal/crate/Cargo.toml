@@ -1,0 +1,25 @@
+[package]
+name = "cadence-module-terminal"
+links = "tauri-plugin-terminal"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cadence-host.workspace = true
+cadence-terminal-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+thiserror.workspace = true
+
+[build-dependencies]
+tauri-plugin.workspace = true
+
+[dev-dependencies]
+cadence-host = { workspace = true, features = ["test-support"] }
+
+[lints]
+workspace = true

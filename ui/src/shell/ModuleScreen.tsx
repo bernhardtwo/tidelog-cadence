@@ -4,7 +4,7 @@ import { type ModuleViewProps, scopedInvoke } from "@tidelog-cadence/module-api"
 import { Card, Label } from "@tidelog-cadence/ui-kit";
 import { type ComponentType, lazy, Suspense, useMemo } from "react";
 import { translate } from "../i18n.ts";
-import { rawInvoke } from "./backend.ts";
+import { moduleChannel, rawInvoke } from "./backend.ts";
 
 const views = new Map<string, ComponentType<ModuleViewProps>>(
   registry.map((module) => [module.id, lazy(module.load)]),
@@ -29,7 +29,7 @@ export function ModuleScreen({ id, enabled, locale, summoned }: ModuleScreenProp
   }
   return (
     <Suspense fallback={<Label>{translate(locale, "loading")}</Label>}>
-      <View invoke={invoke} locale={locale} summoned={summoned} />
+      <View invoke={invoke} channel={moduleChannel} locale={locale} summoned={summoned} />
     </Suspense>
   );
 }

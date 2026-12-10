@@ -54,6 +54,7 @@ fn fixture() -> Fixture {
         HostBackends {
             secrets: secrets.clone(),
             opener: opener.clone(),
+            ..HostBackends::fake()
         },
     );
     Fixture {

@@ -16,6 +16,7 @@ interface ModuleShot {
   readonly info: ModuleInfo;
   readonly replies: Record<string, unknown>;
   readonly heading: string;
+  readonly channelMessages?: Record<string, readonly unknown[]>;
   readonly steps?: readonly { readonly click: string; readonly expect: string }[];
 }
 
@@ -81,6 +82,34 @@ const MODULES: readonly ModuleShot[] = [
       ? { steps: [{ click: "Study all", expect: "Which port does DNS use?" }] }
       : {}),
   })),
+  {
+    name: "terminal",
+    info: {
+      ...base,
+      id: "terminal",
+      title: "Terminal",
+      route: "/terminal",
+      shortcut: null,
+      permissions: ["sidecar"],
+    },
+    replies: {
+      "plugin:terminal|open_session": 1,
+      "plugin:terminal|list": [{ id: 1, state: "idle", exited: false }],
+      "plugin:terminal|resize": null,
+      "plugin:terminal|write": null,
+    },
+    channelMessages: {
+      "plugin:terminal|open_session": [
+        {
+          kind: "output",
+          data: btoa(
+            "~/projects/tidelog-cadence $ just test\r\ncargo test --workspace\r\n    Finished `test` profile in 2.41s\r\ntest result: ok. 182 passed; 0 failed\r\n~/projects/tidelog-cadence $ ",
+          ),
+        },
+      ],
+    },
+    heading: "Shell 1",
+  },
   ...(["player", "focus"] as const).map((view) => ({
     name: `spotify-${view}`,
     info: {
@@ -208,6 +237,7 @@ for (const scheme of ["dark", "light"] as const) {
         ...scenario({ day: sampleDay() }, scheme),
         modules: [shot.info],
         moduleReplies: shot.replies,
+        ...(shot.channelMessages === undefined ? {} : { channelMessages: shot.channelMessages }),
       };
       await mockBackend(page, data);
       await page.emulateMedia({ reducedMotion: "reduce" });

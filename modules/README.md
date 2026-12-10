@@ -39,6 +39,7 @@ platforms = ["macos", "linux"]
 commands = ["greet"]                # every command the UI may call
 network = ["api.example.com"]       # exact https hosts, nothing else is reachable
 permissions = []                    # microphone, sidecar, files
+sidecar = "example-host"            # only with the sidecar permission: the binary it may start
 
 [[settings]]
 key = "greeting"
@@ -65,6 +66,18 @@ Unknown keys are rejected. Ask only for what the module uses: reviewers read the
   or above) before the browser opens; `wait()` then returns the query of the first GET on `path`,
   answers a short "you can close this tab" page and closes the port. Other paths get a 404. It
   gives up after five minutes, or after `within(duration)`.
+- **Sidecars.** A module that must run another program (a shell, a recognizer) puts that work in
+  a binary of its own, declares `permissions = ["sidecar"]` and names it with `sidecar =
+  "<binary>"` (`[a-z][a-z0-9-]*`, required exactly when the permission is there).
+  `ModuleContext::sidecar()` starts that binary and nothing else, from the folder of the app's
+  executable (where cargo also puts workspace binaries in development and tests), with no shell,
+  no arguments, piped stdin and stdout and stderr discarded. It returns a `Sidecar` whose `stdin`
+  and `stdout` the module writes to and reads from; dropping its `process` gives the program a
+  second to exit after its stdin closes and then kills it. Modules without the permission get
+  `HostError::SidecarNotAllowed`. Every call starts a new process.
+  The binary is its own crate in the workspace (as `modules/terminal/host/`): it is not a module
+  crate, so the dependency allowlist and `modules/clippy.toml` do not apply to it (it carries a
+  `clippy.toml` of its own), and it is reviewed like core code.
 - **Events.** Subscribe with `ModuleContext::on_event()`. The core publishes on its own typed bus;
   modules cannot publish, and they only receive what was published while they were on. Tauri's
   global `emit` and `listen` are forbidden.
@@ -76,14 +89,18 @@ Unknown keys are rejected. Ask only for what the module uses: reviewers read the
 - **Dependencies.** Module crates may depend on `cadence-host`, `cadence-manifest`, `serde`,
   `serde_json`, `tauri` and `thiserror`, and build with `tauri-plugin`. A module that needs more
   gets an entry in `MODULE_EXTRA_DEPENDENCIES` in `xtask/src/modules.rs`, reviewed like any code.
-- **Lints.** `modules/clippy.toml` forbids processes, `std::fs`, `std::net`, environment reads,
+- **Lints.** `modules/clippy.toml` forbids processes (and `SystemSidecars`, the launcher behind
+  `ModuleContext::sidecar`), `std::fs`, `std::net`, environment reads,
   window and webview access, script injection, capability changes and the host's own keychain
   and browser backends.
 - **Tests.** Add `cadence-host` with `features = ["test-support"]` to `dev-dependencies` only.
   It brings `ScopedHttp::allowing_plain_http`, `MockServer` (a local http server with scripted
   answers that records every request), `SecretStore::in_memory`, `HostBackends::fake`,
-  `MemorySecrets` and `RecordingOpener`. Tests never touch the real keychain, open a browser or
-  reach a real service.
+  `MemorySecrets`, `RecordingOpener` and `RecordingSidecars` (records the binary asked for and
+  hands back a sidecar that echoes its stdin). A module can also build a `Sidecar` from in-memory
+  pipes with `Sidecar::from_pipes`. Tests never touch the real keychain, open a browser, start a
+  sidecar or reach a real service, except an end-to-end test that starts a sidecar the workspace
+  built itself.
 
 ## What CI checks
 

@@ -139,6 +139,8 @@ struct RawManifest {
     #[serde(default)]
     permissions: Vec<Permission>,
     #[serde(default)]
+    sidecar: Option<String>,
+    #[serde(default)]
     settings: Vec<RawSetting>,
 }
 
@@ -157,6 +159,7 @@ pub struct ModuleManifest {
     pub commands: Vec<String>,
     pub network: Vec<String>,
     pub permissions: Vec<Permission>,
+    pub sidecar: Option<String>,
     pub settings: Vec<Setting>,
 }
 
@@ -248,6 +251,13 @@ fn has_duplicates<T: Ord>(items: impl IntoIterator<Item = T>) -> bool {
     items.into_iter().any(|item| !seen.insert(item))
 }
 
+#[must_use]
+pub fn is_sidecar_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
 fn is_shortcut(shortcut: &str) -> bool {
     shortcut.strip_prefix("mod+").is_some_and(|key| {
         key.len() == 1
@@ -310,6 +320,22 @@ fn validate(raw: RawManifest) -> Result<ModuleManifest, ManifestError> {
             "permissions and network hosts must be unique".to_owned(),
         ));
     }
+    match (raw.permissions.contains(&Permission::Sidecar), &raw.sidecar) {
+        (true, Some(name)) if !is_sidecar_name(name) => {
+            return Err(invalid(format!(
+                "sidecar {name} must match [a-z][a-z0-9-]*"
+            )));
+        }
+        (true, None) => {
+            return Err(invalid(
+                "the sidecar permission needs a sidecar binary name".to_owned(),
+            ));
+        }
+        (false, Some(_)) => {
+            return Err(invalid("a sidecar needs the sidecar permission".to_owned()));
+        }
+        _ => {}
+    }
     if raw.commands.iter().any(|command| !is_identifier(command)) || has_duplicates(&raw.commands) {
         return Err(invalid(
             "commands must be unique snake_case names".to_owned(),
@@ -337,6 +363,7 @@ fn validate(raw: RawManifest) -> Result<ModuleManifest, ManifestError> {
         commands: raw.commands,
         network: raw.network,
         permissions: raw.permissions,
+        sidecar: raw.sidecar,
         settings,
     })
 }

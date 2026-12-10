@@ -1,5 +1,5 @@
-import { invoke } from "@tauri-apps/api/core";
-import type { RawInvoke } from "@tidelog-cadence/module-api";
+import { Channel, invoke } from "@tauri-apps/api/core";
+import type { ModuleChannelFactory, RawInvoke } from "@tidelog-cadence/module-api";
 
 export type SettingValue = boolean | number | string;
 
@@ -48,6 +48,8 @@ export interface ModuleInfo {
 }
 
 export const rawInvoke: RawInvoke = (command, args) => invoke(command, args);
+
+export const moduleChannel: ModuleChannelFactory = (onMessage) => new Channel(onMessage);
 
 export const listModules = () => invoke<ModuleInfo[]>("list_modules");
 

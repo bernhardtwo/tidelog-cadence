@@ -53,4 +53,5 @@ disallowed-types = [
   { path = "cadence_host::HostBackends", reason = "only the core picks the credential store and the browser opener" },
   { path = "cadence_host::KeyringSecrets", reason = "use ModuleContext::secrets, scoped to the module" },
   { path = "cadence_host::SystemOpener", reason = "use ModuleContext::open_external, limited to the declared hosts" },
+  { path = "cadence_host::SystemSidecars", reason = "use ModuleContext::sidecar, limited to the declared binary" },
 ]

@@ -6,8 +6,15 @@ export type ModuleInvoke = <T>(command: string, args?: InvokeArgs) => Promise<T>
 
 export type Locale = "en" | "es";
 
+export interface ModuleChannel {
+  toJSON(): string;
+}
+
+export type ModuleChannelFactory = <T>(onMessage: (message: T) => void) => ModuleChannel;
+
 export interface ModuleViewProps {
   readonly invoke: ModuleInvoke;
+  readonly channel: ModuleChannelFactory;
   readonly locale: Locale;
   readonly summoned: number;
 }

@@ -138,7 +138,7 @@ fn network_and_unknown_permissions_are_not_permissions() {
     }
     let all = parsed(&with(
         "permissions = [\"files\"]",
-        "permissions = [\"microphone\", \"sidecar\", \"files\"]",
+        "permissions = [\"microphone\", \"sidecar\", \"files\"]\nsidecar = \"example-host\"",
     ))
     .unwrap();
     assert_eq!(
@@ -295,6 +295,64 @@ fn a_shortcut_is_mod_plus_one_letter_or_digit() {
                 parsed(&with(
                     "route = \"/example\"",
                     &format!("route = \"/example\"\nshortcut = \"{bad}\"")
+                )),
+                Err(ManifestError::Invalid { .. })
+            ),
+            "{bad}"
+        );
+    }
+}
+
+#[test]
+fn a_sidecar_permission_names_its_binary() {
+    assert_eq!(parsed(EXAMPLE).unwrap().sidecar, None);
+    let manifest = parsed(&with(
+        "permissions = [\"files\"]",
+        "permissions = [\"sidecar\"]\nsidecar = \"example-host2\"",
+    ))
+    .unwrap();
+    assert_eq!(manifest.sidecar.as_deref(), Some("example-host2"));
+    assert!(manifest.has_permission(Permission::Sidecar));
+}
+
+#[test]
+fn a_sidecar_is_declared_exactly_when_the_permission_is() {
+    for (permissions, sidecar) in [
+        ("[\"sidecar\"]", ""),
+        ("[\"files\"]", "sidecar = \"example-host\""),
+        ("[]", "sidecar = \"example-host\""),
+    ] {
+        assert!(
+            matches!(
+                parsed(&with(
+                    "permissions = [\"files\"]",
+                    &format!("permissions = {permissions}\n{sidecar}")
+                )),
+                Err(ManifestError::Invalid { .. })
+            ),
+            "{permissions} {sidecar}"
+        );
+    }
+}
+
+#[test]
+fn a_sidecar_name_is_a_plain_binary_name() {
+    for bad in [
+        "",
+        "Host",
+        "1host",
+        "-host",
+        "host_name",
+        "../host",
+        "bin/host",
+        "host.exe",
+        "host name",
+    ] {
+        assert!(
+            matches!(
+                parsed(&with(
+                    "permissions = [\"files\"]",
+                    &format!("permissions = [\"sidecar\"]\nsidecar = \"{bad}\"")
                 )),
                 Err(ManifestError::Invalid { .. })
             ),

@@ -1,0 +1,30 @@
+[package]
+name = "cadence-terminal-host"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "cadence_terminal_host"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cadence-terminal-host"
+path = "src/main.rs"
+
+[dependencies]
+cadence-terminal-protocol.workspace = true
+nix = { version = "0.28.0", default-features = false, features = ["user"] }
+portable-pty.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+cadence-host = { workspace = true, features = ["test-support"] }
+cadence-manifest.workspace = true
+cadence-module-terminal = { path = "../crate" }
+tempfile.workspace = true
+
+[lints]
+workspace = true

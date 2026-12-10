@@ -137,6 +137,21 @@ fn module_dependencies_outside_the_allowlist_fail() {
 }
 
 #[test]
+fn a_module_crate_cannot_bring_its_own_clippy_config() {
+    let root = fixture(&["ping"], &["ping"], "ping", &["allow-ping"]);
+    check_dependencies(root.path()).unwrap();
+    for name in ["clippy.toml", ".clippy.toml"] {
+        let path = root.path().join("modules/alpha/crate").join(name);
+        fs::write(&path, "disallowed-methods = []\n").unwrap();
+        assert!(
+            matches!(check_dependencies(root.path()), Err(XtaskError::Report(_))),
+            "{name}"
+        );
+        fs::remove_file(&path).unwrap();
+    }
+}
+
+#[test]
 fn the_dependency_block_is_rendered_between_markers() {
     let current = format!("[dependencies]\na = 1\n{BEGIN}\nold = 1\n{END}\n\n[x]\n");
     let next = render_app_manifest(&current, "new = 2\n", Path::new("Cargo.toml")).unwrap();

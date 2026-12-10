@@ -106,7 +106,14 @@ function backend(options: Options = {}) {
 }
 
 function show(invoke: ReturnType<typeof backend>, locale: "en" | "es" = "en") {
-  return render(<SpotifyView invoke={invoke as never} locale={locale} summoned={0} />);
+  return render(
+    <SpotifyView
+      invoke={invoke as never}
+      channel={vi.fn() as never}
+      locale={locale}
+      summoned={0}
+    />,
+  );
 }
 
 afterEach(() => {

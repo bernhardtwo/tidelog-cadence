@@ -17,6 +17,7 @@
     "@cadence-modules/notes": "workspace:*",
     "@cadence-modules/spotify": "workspace:*",
     "@cadence-modules/study": "workspace:*",
+    "@cadence-modules/terminal": "workspace:*",
     "@tauri-apps/api": "2.13.0",
     "@tidelog-cadence/module-api": "workspace:*",
     "@tidelog-cadence/tokens": "workspace:*",

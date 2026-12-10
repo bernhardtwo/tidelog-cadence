@@ -44,14 +44,14 @@ describe("Notes", () => {
       { id: 1, text: "older", created: 1, updated: 1 },
       { id: 2, text: "newer", created: 2, updated: 2 },
     ]);
-    render(<Notes invoke={invoke as never} locale="en" summoned={0} />);
+    render(<Notes invoke={invoke as never} channel={vi.fn() as never} locale="en" summoned={0} />);
     const items = await screen.findAllByRole("listitem");
     expect(items.map((item) => item.textContent?.includes("newer"))).toEqual([true, false]);
   });
 
   it("saves a note with Cmd or Ctrl and Enter and clears the field", async () => {
     const invoke = backend([]);
-    render(<Notes invoke={invoke as never} locale="en" summoned={0} />);
+    render(<Notes invoke={invoke as never} channel={vi.fn() as never} locale="en" summoned={0} />);
     const field = screen.getByLabelText("New note");
     fireEvent.change(field, { target: { value: "buy rice" } });
     fireEvent.keyDown(field, { key: "Enter", ctrlKey: true });
@@ -62,7 +62,7 @@ describe("Notes", () => {
 
   it("does not save a blank note", async () => {
     const invoke = backend([]);
-    render(<Notes invoke={invoke as never} locale="en" summoned={0} />);
+    render(<Notes invoke={invoke as never} channel={vi.fn() as never} locale="en" summoned={0} />);
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("list_notes"));
     expect(invoke).not.toHaveBeenCalledWith("add_note", expect.anything());
@@ -70,16 +70,20 @@ describe("Notes", () => {
 
   it("removes a note", async () => {
     const invoke = backend([{ id: 1, text: "gone soon", created: 1, updated: 1 }]);
-    render(<Notes invoke={invoke as never} locale="en" summoned={0} />);
+    render(<Notes invoke={invoke as never} channel={vi.fn() as never} locale="en" summoned={0} />);
     fireEvent.click(await screen.findByRole("button", { name: "Delete gone soon" }));
     await waitFor(() => expect(screen.queryByText("gone soon")).toBe(null));
   });
 
   it("focuses the field each time the shortcut summons it", async () => {
     const invoke = backend([]);
-    const { rerender } = render(<Notes invoke={invoke as never} locale="es" summoned={0} />);
+    const { rerender } = render(
+      <Notes invoke={invoke as never} channel={vi.fn() as never} locale="es" summoned={0} />,
+    );
     screen.getByRole("button", { name: "Guardar" }).focus();
-    rerender(<Notes invoke={invoke as never} locale="es" summoned={1} />);
+    rerender(
+      <Notes invoke={invoke as never} channel={vi.fn() as never} locale="es" summoned={1} />,
+    );
     expect(document.activeElement).toBe(screen.getByLabelText("Nota nueva"));
   });
 });

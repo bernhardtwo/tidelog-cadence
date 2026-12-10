@@ -13,6 +13,7 @@ export interface Scenario {
   readonly modules: readonly ModuleInfo[];
   readonly template: EditableTemplate;
   readonly moduleReplies?: ModuleReplies;
+  readonly channelMessages?: Record<string, readonly unknown[]>;
 }
 
 export async function mockBackend(page: Page, scenario: Scenario): Promise<void> {
@@ -32,11 +33,26 @@ export async function mockBackend(page: Page, scenario: Scenario): Promise<void>
       autostart_get: () => false,
       autostart_set: () => null,
     };
+    const callbacks = new Map<number, (message: unknown) => void>();
+    const stream = (command: string, args: Record<string, unknown>) => {
+      const messages = data.channelMessages?.[command];
+      const channel = args["channel"] as { id?: number } | undefined;
+      const deliver = channel?.id === undefined ? undefined : callbacks.get(channel.id);
+      if (messages === undefined || deliver === undefined) {
+        return;
+      }
+      window.setTimeout(() => {
+        messages.forEach((message, index) => {
+          deliver({ message, index });
+        });
+      }, 50);
+    };
     Object.defineProperty(window, "__TAURI_INTERNALS__", {
       value: {
         invoke: (command: string, args: Record<string, unknown>) => {
           const canned = data.moduleReplies?.[command];
           if (canned !== undefined) {
+            stream(command, args);
             return Promise.resolve(canned);
           }
           const reply = replies[command];
@@ -44,7 +60,14 @@ export async function mockBackend(page: Page, scenario: Scenario): Promise<void>
             ? Promise.reject(new Error(`unmocked command ${command}`))
             : Promise.resolve(reply(args));
         },
-        transformCallback: () => 0,
+        transformCallback: (callback: (message: unknown) => void) => {
+          const id = callbacks.size + 1;
+          callbacks.set(id, callback);
+          return id;
+        },
+        unregisterCallback: (id: number) => {
+          callbacks.delete(id);
+        },
       },
     });
   }, scenario);

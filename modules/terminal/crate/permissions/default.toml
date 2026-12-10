@@ -1,0 +1,3 @@
+[default]
+description = "Everything the terminal module needs while it is enabled."
+permissions = ["allow-open-session", "allow-write", "allow-resize", "allow-close", "allow-list"]

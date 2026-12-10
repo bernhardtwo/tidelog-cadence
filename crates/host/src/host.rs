@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use cadence_manifest::{ModuleManifest, SettingValue};
+use cadence_manifest::{ModuleManifest, Permission, SettingValue};
 use serde::{Deserialize, Serialize};
 use tauri::ipc::{CapabilityBuilder, Invoke};
 use tauri::{Manager, Runtime};
@@ -13,6 +13,7 @@ use crate::loopback::{LoopbackError, OAuthRedirect};
 use crate::opener::{HostBackends, OpenError, Opener};
 use crate::profile::Profile;
 use crate::secrets::{SecretError, SecretStore};
+use crate::sidecar::{Sidecar, SidecarError, SidecarLauncher};
 use crate::store::{ModuleStore, StoreError};
 
 pub const MAIN_WINDOW: &str = "main";
@@ -41,6 +42,10 @@ pub enum HostError {
     Open(#[from] OpenError),
     #[error(transparent)]
     Loopback(#[from] LoopbackError),
+    #[error("module {0} has no sidecar permission")]
+    SidecarNotAllowed(String),
+    #[error(transparent)]
+    Sidecar(#[from] SidecarError),
     #[error("module state lock poisoned")]
     Poisoned,
 }
@@ -90,6 +95,7 @@ pub struct ModuleContext {
     core: ModuleStore,
     secrets: SecretStore,
     opener: Arc<dyn Opener>,
+    sidecars: Arc<dyn SidecarLauncher>,
 }
 
 impl ModuleContext {
@@ -122,6 +128,15 @@ impl ModuleContext {
         let url = self.http.check(url)?;
         self.opener.open(url.as_str())?;
         Ok(())
+    }
+
+    pub fn sidecar(&self) -> Result<Sidecar, HostError> {
+        match &self.manifest.sidecar {
+            Some(binary) if self.manifest.has_permission(Permission::Sidecar) => {
+                Ok(self.sidecars.launch(binary)?)
+            }
+            _ => Err(HostError::SidecarNotAllowed(self.manifest.id.clone())),
+        }
     }
 
     pub async fn oauth_loopback(&self, port: u16, path: &str) -> Result<OAuthRedirect, HostError> {
@@ -253,6 +268,7 @@ impl ModuleHost {
             core: self.profile.core_store(),
             secrets: SecretStore::new(id, Arc::clone(&self.backends.secrets)),
             opener: Arc::clone(&self.backends.opener),
+            sidecars: Arc::clone(&self.backends.sidecars),
             manifest,
         })
     }

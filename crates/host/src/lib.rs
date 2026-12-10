@@ -9,6 +9,7 @@ mod mock;
 mod opener;
 mod profile;
 mod secrets;
+mod sidecar;
 mod store;
 
 pub use events::{
@@ -28,4 +29,7 @@ pub use profile::{BUNDLE_ID, Profile, ProfileError};
 #[cfg(feature = "test-support")]
 pub use secrets::MemorySecrets;
 pub use secrets::{KeyringSecrets, SECRET_SERVICE, SecretBackend, SecretError, SecretStore};
+#[cfg(feature = "test-support")]
+pub use sidecar::RecordingSidecars;
+pub use sidecar::{Sidecar, SidecarError, SidecarLauncher, SidecarProcess, SystemSidecars};
 pub use store::{ModuleStore, StoreError};

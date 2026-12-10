@@ -1,0 +1,38 @@
+export interface StyleSource {
+  getPropertyValue(name: string): string;
+}
+
+const COLORS: readonly (readonly [string, string])[] = [
+  ["background", "--tc-bg"],
+  ["foreground", "--tc-text"],
+  ["cursor", "--tc-accent"],
+  ["cursorAccent", "--tc-bg"],
+  ["selectionBackground", "--tc-accent-water"],
+  ["selectionForeground", "--tc-on-accent"],
+  ["brightBlack", "--tc-text-muted"],
+  ["red", "--tc-alert"],
+  ["green", "--tc-ok"],
+  ["yellow", "--tc-caution"],
+  ["blue", "--tc-accent"],
+  ["cyan", "--tc-accent-water"],
+];
+
+const DEFAULT_SIZE = 13;
+
+const MONOSPACE = 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+
+export function terminalTheme(style: StyleSource): Record<string, string> {
+  return Object.fromEntries(
+    COLORS.map(([key, variable]) => [key, style.getPropertyValue(variable).trim()]).filter(
+      ([, value]) => value !== "",
+    ),
+  );
+}
+
+export function terminalFont(style: StyleSource): { family: string; size: number } {
+  const size = Number.parseFloat(style.getPropertyValue("--tc-type-label"));
+  return {
+    family: MONOSPACE,
+    size: Number.isFinite(size) && size > 0 ? size : DEFAULT_SIZE,
+  };
+}

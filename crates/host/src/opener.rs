@@ -2,6 +2,7 @@ use std::fmt::Debug;
 use std::sync::Arc;
 
 use crate::secrets::{KeyringSecrets, SecretBackend};
+use crate::sidecar::{SidecarLauncher, SystemSidecars};
 
 #[derive(Debug, thiserror::Error)]
 #[error("could not open the browser: {0}")]
@@ -52,6 +53,7 @@ impl Opener for RecordingOpener {
 pub struct HostBackends {
     pub secrets: Arc<dyn SecretBackend>,
     pub opener: Arc<dyn Opener>,
+    pub sidecars: Arc<dyn SidecarLauncher>,
 }
 
 impl HostBackends {
@@ -60,6 +62,7 @@ impl HostBackends {
         Self {
             secrets: Arc::new(KeyringSecrets),
             opener: Arc::new(SystemOpener),
+            sidecars: Arc::new(SystemSidecars::next_to_executable()),
         }
     }
 
@@ -69,6 +72,7 @@ impl HostBackends {
         Self {
             secrets: Arc::new(crate::secrets::MemorySecrets::default()),
             opener: Arc::new(RecordingOpener::default()),
+            sidecars: Arc::new(crate::sidecar::RecordingSidecars::default()),
         }
     }
 }

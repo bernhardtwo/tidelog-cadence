@@ -1,0 +1,11 @@
+id = "terminal"
+title = "Terminal"
+version = "0.1.0"
+author = "Tidelog Cadence contributors"
+license = "MPL-2.0"
+crate = "cadence-module-terminal"
+route = "/terminal"
+platforms = ["macos", "linux"]
+commands = ["open_session", "write", "resize", "close", "list"]
+permissions = ["sidecar"]
+sidecar = "cadence-terminal-host"

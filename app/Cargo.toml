@@ -27,6 +27,7 @@ cadence-module-french = { path = "../modules/french/crate" }
 cadence-module-notes = { path = "../modules/notes/crate" }
 cadence-module-spotify = { path = "../modules/spotify/crate" }
 cadence-module-study = { path = "../modules/study/crate" }
+cadence-module-terminal = { path = "../modules/terminal/crate" }
 # xtask:modules:end
 
 [build-dependencies]
