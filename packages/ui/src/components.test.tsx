@@ -121,13 +121,12 @@ describe("Block", () => {
   });
 
   it("draws time that is not work with a dotted border and no fill", () => {
-    render(<Block {...block} state="upcoming" work={false} height={300} />);
+    render(<Block {...block} state="upcoming" work={false} />);
     const item = screen.getByRole("listitem");
     expect(item.className).toContain("border-dotted");
     expect(item.className).toContain("border-field");
     expect(item.className).toContain("bg-transparent");
     expect(item.className).not.toContain("bg-surface");
-    expect(item.style.minHeight).toBe("");
   });
 
   it("mutes done blocks and strikes skipped ones", () => {
@@ -142,8 +141,18 @@ describe("Block", () => {
     expect(screen.getByText("Does not fit").className).toContain("text-alert");
   });
 
-  it("grows to the height it is given when it is work", () => {
-    render(<Block {...block} state="upcoming" height={180} />);
-    expect(screen.getByRole("listitem").style.minHeight).toBe("180px");
+  it("is one row tall whatever its length, also when it is the current block", () => {
+    const long = { name: "Deep work", start: 9 * 60, end: 15 * 60 };
+    const { rerender } = render(<Block {...long} state="upcoming" />);
+    const row = screen.getByRole("listitem").className;
+    expect(screen.getByRole("listitem").style.minHeight).toBe("");
+    rerender(<Block {...long} state="active" current nowLabel="Now" />);
+    const current = screen.getByRole("listitem");
+    expect(current.style.minHeight).toBe("");
+    expect(current.className.replace(/border-\S+|bg-\S+|text-\S+/g, "")).toBe(
+      row.replace(/border-\S+|bg-\S+|text-\S+/g, ""),
+    );
+    expect(screen.getByText("Deep work").className).toContain("text-heading");
+    expect(screen.getByText("Now").className).toContain("uppercase");
   });
 });

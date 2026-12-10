@@ -1,9 +1,7 @@
 import type { Locale } from "@tidelog-cadence/module-api";
 import { Block, Button, Card, formatClock, formatDuration, Label } from "@tidelog-cadence/ui-kit";
-import { useLayoutEffect, useRef, useState } from "react";
 import { translate } from "../i18n.ts";
 import type { DayAction } from "./backend.ts";
-import { barHeights } from "./layout.ts";
 import { primaryAction } from "./present.ts";
 import type { BlockView, DayView } from "./view.ts";
 
@@ -12,22 +10,6 @@ export interface TodayScreenProps {
   readonly locale: Locale;
   readonly onAction: (action: DayAction) => void;
   readonly onFocus: () => void;
-}
-
-function useHeight<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
-  const ref = useRef<T>(null);
-  const [height, setHeight] = useState(0);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (element === null) {
-      return;
-    }
-    const observer = new ResizeObserver(([entry]) => setHeight(entry?.contentRect.height ?? 0));
-    observer.observe(element);
-    setHeight(element.getBoundingClientRect().height);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, height];
 }
 
 function SkippedRow({
@@ -105,15 +87,13 @@ function PomodoroGrid({ day }: { readonly day: DayView }) {
 }
 
 export function TodayScreen({ day, locale, onAction, onFocus }: TodayScreenProps) {
-  const [barsRef, height] = useHeight<HTMLOListElement>();
-  const heights = barHeights(day.blocks, height);
   const primary = primaryAction(day);
   const current = day.current;
   const t = (key: Parameters<typeof translate>[1], values?: Record<string, string | number>) =>
     translate(locale, key, values);
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_360px] gap-6">
-      <ol ref={barsRef} className="m-0 flex min-h-0 list-none flex-col gap-2 overflow-y-auto p-0">
+      <ol className="m-0 flex min-h-0 list-none flex-col gap-2 overflow-y-auto p-0">
         {day.freeDay ? (
           <li className="font-display font-bold text-timer uppercase leading-display tracking-display text-text-muted">
             {t("freeDay")}
@@ -124,7 +104,7 @@ export function TodayScreen({ day, locale, onAction, onFocus }: TodayScreenProps
             <Label tone="alert">{day.templateError ?? day.storageError}</Label>
           </li>
         )}
-        {day.blocks.map((block, at) =>
+        {day.blocks.map((block) =>
           block.state === "skipped" ? (
             <SkippedRow
               key={block.index}
@@ -142,7 +122,6 @@ export function TodayScreen({ day, locale, onAction, onFocus }: TodayScreenProps
               current={block.current}
               work={block.work}
               nowLabel={t("now")}
-              {...(heights[at] == null ? {} : { height: heights[at] })}
               {...(block.overrunsCutoff ? { note: t("dayDoesNotFit") } : {})}
             />
           ),
