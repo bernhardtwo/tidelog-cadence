@@ -1,7 +1,5 @@
+import { BRAND_WAVE } from "@tidelog-cadence/tokens";
 import { cx } from "./classes.ts";
-
-export const TIDELOG_WAVE =
-  "M40,150 C64,150 70,96 98,96 C126,96 132,168 160,168 C186,168 192,118 216,118";
 
 export interface BrandProps {
   readonly product: string;
@@ -13,17 +11,17 @@ export function Brand({ product, className }: BrandProps) {
     <span className={cx("inline-flex items-center gap-2 whitespace-nowrap", className)}>
       <svg
         aria-hidden="true"
-        viewBox="32 88 192 88"
+        viewBox={BRAND_WAVE.viewBox}
         width="32"
         height="15"
         className="shrink-0 text-accent"
       >
         <path
-          d={TIDELOG_WAVE}
+          d={BRAND_WAVE.path}
           fill="none"
           stroke="currentColor"
-          strokeWidth="16"
-          strokeLinecap="round"
+          strokeWidth={BRAND_WAVE.strokeWidth}
+          strokeLinecap={BRAND_WAVE.strokeLinecap}
         />
       </svg>
       <span className="font-display font-bold text-heading leading-tight tracking-display text-text">

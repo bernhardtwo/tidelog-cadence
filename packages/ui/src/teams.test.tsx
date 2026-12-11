@@ -1,15 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { BRAND_WAVE } from "@tidelog-cadence/tokens";
 import { describe, expect, it, vi } from "vitest";
-import { Brand, TabButton, Tag, TIDELOG_WAVE } from "./index.ts";
+import { Brand, TabButton, Tag } from "./index.ts";
 
 describe("Brand", () => {
   it("draws the Tidelog wave in the accent, the word and the product capsule", () => {
     const { container } = render(<Brand product="Cadence" />);
+    const svg = container.querySelector("svg");
     const path = container.querySelector("svg path");
-    expect(path?.getAttribute("d")).toBe(TIDELOG_WAVE);
-    expect(container.querySelector("svg")?.getAttribute("class")).toContain("text-accent");
-    expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.getAttribute("viewBox")).toBe(BRAND_WAVE.viewBox);
+    expect(path?.getAttribute("d")).toBe(BRAND_WAVE.path);
+    expect(path?.getAttribute("stroke-width")).toBe(String(BRAND_WAVE.strokeWidth));
+    expect(path?.getAttribute("stroke-linecap")).toBe(BRAND_WAVE.strokeLinecap);
+    expect(path?.getAttribute("stroke")).toBe("currentColor");
+    expect(svg?.getAttribute("class")).toContain("text-accent");
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByText("tidelog").className).toContain("font-display");
     const tag = screen.getByText("Cadence");
     expect(tag.className).toContain("bg-accent");

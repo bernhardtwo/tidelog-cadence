@@ -414,6 +414,10 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0))
 
   packages/ui:
+    dependencies:
+      '@tidelog-cadence/tokens':
+        specifier: workspace:*
+        version: link:../tokens
     devDependencies:
       '@testing-library/react':
         specifier: 16.3.3
