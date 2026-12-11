@@ -36,3 +36,16 @@ crate and a UI package. The full rules are in `modules/README.md`. In short:
   generated files.
 - Every text color must keep 4.5:1 contrast in dark and light with every accent preset; the
   contrast test enforces it.
+
+### The Tidelog wave
+
+The wave drawn next to "tidelog" is an invariant brand token: `brand.wave` in `tokens.json` (path,
+viewBox, stroke width and caps), exported as `BRAND_WAVE` from `@tidelog-cadence/tokens`. It does
+not depend on the scheme or on the chosen accent; it only takes the accent through `currentColor`.
+
+- Never redraw, reshape, scale into a new path or copy the wave. Draw it from `BRAND_WAVE`, as
+  `Brand` in `packages/ui` does.
+- `just lint` fails when the wave path, or the old wave it replaced, appears anywhere outside
+  `packages/tokens`.
+- A test in `packages/tokens/src/brand.test.ts` pins its exact values. Changing the wave is a
+  brand decision, not a refactor: it means changing that test on purpose.
