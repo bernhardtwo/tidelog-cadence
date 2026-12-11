@@ -1,3 +1,4 @@
+export { BRAND_WAVE } from "../generated/brand.ts";
 export {
   type AccentPalette,
   accentPalette,
