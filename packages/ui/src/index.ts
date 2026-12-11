@@ -1,5 +1,5 @@
 export { Block, type BlockProps, type BlockState } from "./Block.tsx";
-export { Brand, type BrandProps, TIDELOG_WAVE } from "./Brand.tsx";
+export { Brand, type BrandProps } from "./Brand.tsx";
 export { Button, type ButtonKind, type ButtonProps, type ButtonSize } from "./Button.tsx";
 export { Card, type CardProps } from "./Card.tsx";
 export { cx, FOCUS_RING } from "./classes.ts";
