@@ -1,6 +1,6 @@
 import tokens from "../tokens.json" with { type: "json" };
 
-export type ViolationKind = "color" | "font" | "radius";
+export type ViolationKind = "color" | "font" | "radius" | "wave";
 
 export interface Violation {
   readonly path: string;
@@ -69,4 +69,29 @@ export function lintSource(path: string, text: string): Violation[] {
     }
   });
   return violations;
+}
+
+const OLD_WAVE = "M2 12 C6 12 7 3 11 3";
+
+const firstCurve = (path: string): readonly string[] => {
+  const parts: readonly string[] = path.match(/[A-Za-z]|-?\d*\.?\d+/g) ?? [];
+  const second = parts.indexOf("C", parts.indexOf("C") + 1);
+  return second === -1 ? parts : parts.slice(0, second);
+};
+
+const pathPattern = (parts: readonly string[]): RegExp =>
+  new RegExp(`${parts.map((part) => part.replace(/[.-]/g, "\\$&")).join("[\\s,]*")}(?![\\d.])`);
+
+const WAVE_PATTERNS = [tokens.brand.wave.path, OLD_WAVE].map((path) =>
+  pathPattern(firstCurve(path)),
+);
+
+export function lintWave(path: string, text: string): Violation[] {
+  return text
+    .split("\n")
+    .flatMap((line, index) =>
+      WAVE_PATTERNS.some((pattern) => pattern.test(line))
+        ? [{ path, line: index + 1, kind: "wave" as const, text: line.trim() }]
+        : [],
+    );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lintSource } from "./lint.ts";
+import { lintSource, lintWave } from "./lint.ts";
 
 const kinds = (path: string, text: string) => lintSource(path, text).map((v) => [v.line, v.kind]);
 
@@ -60,5 +60,38 @@ describe("token lint", () => {
   it("does not mistake ids or anchors for colors", () => {
     expect(kinds("a.tsx", 'const href = "#today";\n')).toEqual([]);
     expect(kinds("a.css", "#root { margin: 0; }\n")).toEqual([]);
+  });
+});
+
+describe("wave lint", () => {
+  const waves = (path: string, text: string) => lintWave(path, text).map((v) => [v.line, v.kind]);
+
+  it("flags a copy of the official wave, however it is spaced", () => {
+    expect(
+      waves(
+        "a.tsx",
+        'const d =\n  "M40,150 C64,150 70,96 98,96 C126,96 132,168 160,168 C186,168 192,118 216,118";\n',
+      ),
+    ).toEqual([[2, "wave"]]);
+    expect(waves("a.svg", '<path d="M40 150C64 150 70 96 98 96 C1,2 3,4 5,6"/>\n')).toEqual([
+      [1, "wave"],
+    ]);
+    expect(waves("a.rs", 'const WAVE: &str = "M 40, 150 C 64, 150, 70, 96, 98, 96";\n')).toEqual([
+      [1, "wave"],
+    ]);
+  });
+
+  it("flags the old wave", () => {
+    expect(waves("a.tsx", '<path d="M2 12 C6 12 7 3 11 3 C15 3 16 12 22 12" />\n')).toEqual([
+      [1, "wave"],
+    ]);
+    expect(waves("a.md", "M2,12 C6,12 7,3 11,3\n")).toEqual([[1, "wave"]]);
+  });
+
+  it("leaves other paths and reads of the token alone", () => {
+    expect(waves("a.tsx", '<path d="M2 12 L22 12" />\n')).toEqual([]);
+    expect(waves("a.tsx", '<path d="M2 12 C6 12 7 3 11 30" />\n')).toEqual([]);
+    expect(waves("a.tsx", "<path d={BRAND_WAVE.path} />\n")).toEqual([]);
+    expect(waves("a.svg", '<path d="M40,150 L216,118"/>\n')).toEqual([]);
   });
 });
